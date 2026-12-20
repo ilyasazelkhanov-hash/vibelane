@@ -1,0 +1,35 @@
+{
+  "vibelane-guard": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./hooks/scripts/agent-hook.mjs\" pre --platform antigravity",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"./hooks/scripts/agent-hook.mjs\" post --platform antigravity",
+            "timeout": 15
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "node \"./hooks/scripts/agent-hook.mjs\" stop --platform antigravity",
+        "timeout": 15
+      }
+    ]
+  }
+}

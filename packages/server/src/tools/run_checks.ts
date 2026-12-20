@@ -13,6 +13,7 @@ import {
   type CheckName,
 } from '../project.js';
 import { tail } from '../redact.js';
+import { updateState } from '../hooks/state.js';
 import { JobStore } from '../jobs.js';
 import { defineTool } from '../tool.js';
 
@@ -144,6 +145,8 @@ export const runChecksTool = defineTool({
     const folder = toPosix(dir.slice(root.length).replace(/^[\\/]/, '')) || '.';
     const plan = await planChecks(dir, args.checks ?? CHECK_NAMES);
     if (plan.length === 0)
+      updateState(root, (s) => ({ ...s, checks: { at: Date.now(), status: 'nothing_to_run' } }));
+    if (plan.length === 0)
       return {
         status: 'nothing_to_run' as const,
         folder,
@@ -151,7 +154,16 @@ export const runChecksTool = defineTool({
         next_step: `${t('noPackageJson')} ${t('noPackageJsonFix')}`,
       };
     const timeoutMs = Number(process.env.VIBELANE_CHECK_TIMEOUT_MS) || 15 * 60_000;
-    const job = jobs.start(async () => finish(await runPlan(dir, plan, timeoutMs), folder));
+    const job = jobs.start(async () => {
+      const startedAt = Date.now();
+      const out = finish(await runPlan(dir, plan, timeoutMs), folder);
+      updateState(root, (s) => ({
+        ...s,
+        checks: { at: startedAt, status: out.status === 'failed' ? 'failed' : 'passed' },
+        stopBlocks: 0,
+      }));
+      return out;
+    });
     return await settle(job, waitMs);
 
     async function settle(j: typeof job, ms: number): Promise<Output> {

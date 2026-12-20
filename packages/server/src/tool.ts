@@ -1,6 +1,7 @@
 import type { McpServer, StandardSchemaWithJSON } from '@modelcontextprotocol/server';
 import type * as z from 'zod/v4';
 import { VibeError } from './errors.js';
+import { updateState } from './hooks/state.js';
 import { t } from './i18n.js';
 
 export interface ToolContext {
@@ -94,7 +95,9 @@ export function register(server: McpServer, def: AnyToolDef, getContext: () => T
     },
     async (args: unknown) => {
       try {
-        const out = await def.run(args, getContext());
+        const ctx = getContext();
+        const out = await def.run(args, ctx);
+        updateState(ctx.root, (s) => ({ ...s, serverSeenAt: Date.now() }));
         // Text = short summary + the same data as JSON, for clients that only read text.
         const text = `${def.summarize(out)}\n\n${JSON.stringify(out)}`;
         return { content: [{ type: 'text' as const, text }], structuredContent: out };

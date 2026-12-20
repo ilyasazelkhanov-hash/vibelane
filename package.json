@@ -9,11 +9,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "npm run build --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present && node scripts/gen-platform.mjs",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "validate": "node scripts/validate.mjs",
+    "validate": "node scripts/validate.mjs && node scripts/gen-platform.mjs --check",
     "test": "node --test \"test/**/*.test.mjs\" \"packages/*/test/**/*.test.mjs\"",
     "check": "npm run build && npm run lint && npm run format:check && npm run validate && npm test"
   },
