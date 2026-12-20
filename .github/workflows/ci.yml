@@ -55,6 +55,10 @@ jobs:
       - name: Install agy
         shell: pwsh
         run: irm https://antigravity.google/cli/install.ps1 | iex
+      - name: Add agy to PATH
+        shell: pwsh
+        # The installer puts agy in %LOCALAPPDATA%\agy\bin but does not update PATH for later steps.
+        run: Join-Path $env:LOCALAPPDATA "agy\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Validate
         shell: pwsh
         run: agy plugin validate --strict .
