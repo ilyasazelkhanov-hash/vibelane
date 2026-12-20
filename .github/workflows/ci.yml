@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main, 'stage-*']
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run validate
+      - run: npm test
+
+  claude-validate:
+    name: claude plugin validate
+    runs-on: ubuntu-latest
+    # Runs without sign-in (checked 20.12.2026). Not --strict: the repo root is also the plugin root,
+    # so the warning about the repo's own CLAUDE.md cannot be removed. Errors still fail the job.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: npx -y @anthropic-ai/claude-code@2.1.353 plugin validate .
+
+  antigravity-validate:
+    name: agy plugin validate
+    runs-on: windows-latest
+    # The agy CLI is installed by a script from antigravity.google; kept non-blocking until it is proven stable in CI.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Install agy
+        shell: pwsh
+        run: irm https://antigravity.google/cli/install.ps1 | iex
+      - name: Validate
+        shell: pwsh
+        run: agy plugin validate --strict .

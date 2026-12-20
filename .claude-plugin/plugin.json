@@ -1,0 +1,11 @@
+{
+  "name": "vibelane",
+  "version": "0.0.0",
+  "description": "Free kit that takes an AI coding agent from idea to a checked, secure deploy: specs, checks, security gate, free hosting.",
+  "author": {
+    "name": "vibelane contributors"
+  },
+  "license": "MIT",
+  "keywords": ["vibe-coding", "mcp", "skills", "security", "deploy"],
+  "icon": ".claude-plugin/icon.png"
+}
