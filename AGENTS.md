@@ -8,7 +8,8 @@ This file is the single source of instructions. `CLAUDE.md` only imports it. Do 
 
 - `skills/<name>/SKILL.md` — shared skills for all three platforms.
 - `.claude-plugin/`, `plugin.json` + `.codex-plugin/` + `.agents/plugins/`, `.antigravity-plugin/` — platform manifests. Name and version must match in all of them.
-- `packages/server/` (MCP server) and `packages/cli/` (setup, doctor, connect, scan, uninstall) — from stage 1.
+- `packages/server/` — MCP server (TypeScript, SDK v2, stdio). Source in `src/`, tests in `test/` run against the built `dist/`. Tools are defined with `defineTool` in `src/tools/`; user-facing text lives in `src/i18n.ts`.
+- `packages/cli/` (setup, doctor, connect, scan, uninstall) — later stage.
 - `scripts/validate.mjs` — checks manifests, skills and these instructions. `schemas/` holds copies of the official manifest schemas.
 - `docs/PLATFORM-FACTS.md` — verified platform facts with sources and dates. Read it before touching manifests or configs.
 - `docs/DESIGN-SOURCES.md` — design assets and their licences.
@@ -17,7 +18,7 @@ This file is the single source of instructions. `CLAUDE.md` only imports it. Do 
 
 ```
 npm ci --ignore-scripts
-npm run check        # lint + format check + validate + tests
+npm run check        # build + lint + format check + validate + tests
 npm run validate     # manifests and skills only
 npm test
 ```
