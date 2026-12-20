@@ -62,4 +62,6 @@ jobs:
         run: Join-Path $env:LOCALAPPDATA "agy\bin" | Out-File -FilePath $env:GITHUB_PATH -Append -Encoding utf8
       - name: Validate
         shell: pwsh
-        run: agy plugin validate --strict .
+        # Not --strict, for the same reason as Claude: the repo root is the plugin root, so three warnings stay
+        # (repo AGENTS.md, root plugin.json for Codex, hooks/hooks.json for Claude and Codex). Errors still fail.
+        run: agy plugin validate .
