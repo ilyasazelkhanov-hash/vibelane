@@ -2,6 +2,10 @@ import { McpServer } from '@modelcontextprotocol/server';
 import { projectRoot } from './paths.js';
 import { register, type AnyToolDef } from './tool.js';
 import { checkpointTool } from './tools/checkpoint.js';
+import { codeMapTool } from './tools/code_map.js';
+import { planTasksTool } from './tools/plan_tasks.js';
+import { reviewPackTool } from './tools/review_pack.js';
+import { specCheckTool } from './tools/spec_check.js';
 import { makeDocsLookupTool } from './tools/docs_lookup.js';
 import { runChecksTool } from './tools/run_checks.js';
 import { makeSecurityScanTool } from './tools/security_scan.js';
@@ -9,9 +13,9 @@ import { startTool } from './tools/start.js';
 import { VERSION } from './version.js';
 
 export const INSTRUCTIONS =
-  'vibelane helps take an app from idea to a checked, secure deploy. Call start first. ' +
-  'Save a checkpoint before risky changes, use docs_lookup before coding with a library, ' +
-  'run run_checks after changes and security_scan before publishing. Explain results to the person in plain words.';
+  'vibelane takes an app from idea to a checked, secure deploy. Call start first. Loop: spec_check, plan_tasks, ' +
+  'then per task code_map, docs_lookup, small change, run_checks, checkpoint. "Done" needs evidence from run_checks. ' +
+  'security_scan and review_pack before publishing. Explain results in plain words.';
 
 export interface ServerOptions {
   root?: string;
@@ -20,7 +24,17 @@ export interface ServerOptions {
 
 /** The tools in their fixed order: tools/list is always returned in this order. */
 export function defaultTools(): AnyToolDef[] {
-  return [startTool, runChecksTool, securityScanTool(), docsLookupTool(), checkpointTool];
+  return [
+    startTool,
+    specCheckTool,
+    planTasksTool,
+    docsLookupTool(),
+    codeMapTool,
+    runChecksTool,
+    securityScanTool(),
+    reviewPackTool,
+    checkpointTool,
+  ];
 }
 
 const securityScanTool = () => makeSecurityScanTool();
