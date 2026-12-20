@@ -9,7 +9,8 @@ This file is the single source of instructions. `CLAUDE.md` only imports it. Do 
 - `skills/<name>/SKILL.md` — shared skills for all three platforms.
 - `.claude-plugin/`, `plugin.json` + `.codex-plugin/` + `.agents/plugins/`, `.antigravity-plugin/` — platform manifests. Name and version must match in all of them.
 - `packages/server/` — MCP server (TypeScript, SDK v2, stdio). Source in `src/`, tests in `test/` run against the built `dist/`. Tools are defined with `defineTool` in `src/tools/`; user-facing text lives in `src/i18n.ts`.
-- `packages/cli/` (setup, doctor, connect, scan, uninstall) — later stage.
+- `packages/server/src/cli/` — the `vibelane` command (setup, doctor, connect, scan, uninstall); `src/hooks/` — agent and git hook scripts, generated into `hooks/` by `scripts/gen-platform.mjs`.
+- `examples/reference-spec/` — the reference SPEC.md for the end-to-end test.
 - `scripts/validate.mjs` — checks manifests, skills and these instructions. `schemas/` holds copies of the official manifest schemas.
 - `docs/PLATFORM-FACTS.md` — verified platform facts with sources and dates. Read it before touching manifests or configs.
 - `docs/DESIGN-SOURCES.md` — design assets and their licences.
@@ -30,7 +31,7 @@ Run `npm run check` before every commit. Do not hide red results.
 1. Do not invent platform facts. If a fact is not in `docs/PLATFORM-FACTS.md` as confirmed, add it there with source and date, or make the behaviour configurable.
 2. Skill frontmatter may contain only `name`, `description`, `license`, `compatibility`, `metadata`, `allowed-tools`. Other keys break loading on claude.ai.
 3. Skill `name` matches its folder; each skill is at most 200 lines; `description` says when to use the skill.
-4. Default tool list stays at 12 tools or fewer; startup context stays within 2,000 tokens. Both become CI tests in stage 1.
+4. Default tool list stays at 12 tools or fewer; startup context stays within 2,000 tokens: what the model sees (names, descriptions, input schemas, instructions); the whole tools/list answer stays within 4,000. Both are CI tests.
 5. The server never generates content itself (no sampling). The host model does the work.
 6. No `eval`, no shell strings built from user input: use `execFile` with an argument array. Every path must stay inside the project root; reject symlinks that point outside.
 7. Base mode needs only Node.js 22+, no keys, no accounts, no card. Every external service has a free or local fallback.

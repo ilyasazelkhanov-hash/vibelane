@@ -2,7 +2,7 @@
 
 A free vibe-coding kit: an MCP server, skills and plugins that help an AI coding agent in Claude Code, OpenAI Codex and Google Antigravity take an app from idea to a working, checked and deployed result. Built for people who cannot program, too.
 
-> **Status: stage 1 of 6 (in review).** The MCP server with five tools works and is tested ([packages/server](packages/server/README.md)). It is not published yet and the plugins do not start it yet: that comes with the installer in stage 2. Nothing to install for now.
+> **Status: stage 2 of 6 (in review).** The MCP server has nine tools, the skills cover the whole path from idea to deploy, and `vibelane setup / doctor / connect` add guard rails (agent hooks, git hooks, CI) to a project ([packages/server](packages/server/README.md)). The npm package is not published yet, so the plugins do not start the server yet. Nothing to install for now.
 
 [Русская версия](README.ru.md)
 
