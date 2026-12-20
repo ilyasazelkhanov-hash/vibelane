@@ -34,7 +34,7 @@ Run `npm run check` before every commit. Do not hide red results.
 6. No `eval`, no shell strings built from user input: use `execFile` with an argument array. Every path must stay inside the project root; reject symlinks that point outside.
 7. Base mode needs only Node.js 22+, no keys, no accounts, no card. Every external service has a free or local fallback.
 8. Telemetry is off. It may only be turned on by the user, and only into a local file.
-9. New dependency: licence must be MIT, Apache-2.0, BSD or ISC; check downloads and last release date first. Never embed GPL/AGPL code (for example Serena, TruffleHog, spellcast3d); call such tools as external programs.
+9. New dependency: licence must be MIT, Apache-2.0, BSD or ISC; check downloads and last release date first. Exception (owner decision 2026-12-20): MPL-2.0 is allowed only as an unmodified, on-demand dependency outside the core (today: axe-core in `ui_check`); never copy or patch MPL files. Never embed GPL/AGPL code (for example Serena, TruffleHog, spellcast3d); call such tools as external programs.
 10. Never put secrets in the repo. Never ask for API keys in chat.
 11. Plugin names must not start with `claude-`, `anthropic-`, `openai-`, `codex-`, `gemini-` or `google-`. Do not add a `bin/` folder at the repo root: it blocks install on claude.ai.
 12. Platform config files that differ per platform (MCP configs, hooks) are generated from one source. Do not hand-edit generated copies.

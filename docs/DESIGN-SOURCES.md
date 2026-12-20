@@ -59,7 +59,7 @@
 | [shadcn/ui](https://github.com/shadcn-ui/ui) | MIT | База компонентов шаблонов; переопределять токенами из DESIGN.md |
 | [motion-primitives](https://github.com/ibelick/motion-primitives) | MIT | Отдельные микроанимации |
 | [React Bits](https://github.com/DavidHDev/react-bits) | **MIT + Commons Clause** | В шаблоны не кладём; пользователь может добавить сам |
-| [axe-core](https://github.com/dequelabs/axe-core) | **MPL-2.0** | Нужен `ui_check` для проверки доступности. Нужно решение: разрешить MPL-2.0 как неизменённую зависимость (см. [ROADMAP-NOTES.md](ROADMAP-NOTES.md#7-решения-которые-нужны-от-владельца)) |
+| [axe-core](https://github.com/dequelabs/axe-core) | **MPL-2.0** | Разрешён (решение владельца 20.12.2026): только как неизменённая зависимость `ui_check`, ставится по требованию, файлы не копируем и не правим |
 
 ## Смежные проекты (конкуренты-конструкторы)
 
