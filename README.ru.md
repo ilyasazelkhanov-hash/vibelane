@@ -33,4 +33,4 @@ npm ci --ignore-scripts
 npm run check
 ```
 
-Документы: [сверка фактов о платформах](docs/PLATFORM-FACTS.md), [архитектура](docs/ARCHITECTURE.md), [источники дизайна](docs/DESIGN-SOURCES.md), [безопасность](SECURITY.md).
+Документы: [сверка фактов о платформах](docs/PLATFORM-FACTS.md), [архитектура](docs/ARCHITECTURE.md), [источники дизайна](docs/DESIGN-SOURCES.md), [заметки к плану](docs/ROADMAP-NOTES.md), [безопасность](SECURITY.md).

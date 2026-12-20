@@ -30,6 +30,37 @@
 | [snalb.com](http://snalb.com/) | Галерея дизайна постов брендов | Принадлежит авторам | Референс для соцсетей |
 | [fontinlogo.com](http://fontinlogo.com/) | Какие шрифты в логотипах брендов | У каждого шрифта своя лицензия | Идеи пар шрифтов; лицензию шрифта проверять |
 
+## Навыки дизайна и качества UI (внешние, ставятся отдельно)
+
+Лицензии проверены по GitHub 20.12.2026. Эти навыки набор не копирует в себя: профиль `design` подсказывает, какой поставить, а ставит пользователь. Правило из практики: **один** навык арт-дирекшна и **один** процессный набор на проект, а не всё сразу.
+
+| Репозиторий | Лицензия | Роль | Решение |
+|---|---|---|---|
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | Apache-2.0 | Аудит визуального качества и исправления | Кандидат №1 на «дизайн-критика» |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | MIT | Арт-дирекшн, разнообразие структуры | Альтернатива |
+| [Leonxlnx/taste-skill](https://github.com/Leonxlnx/taste-skill) | MIT | Эстетика интерфейса | Для визуально амбициозных проектов |
+| [anthropics/skills](https://github.com/anthropics/skills) → `frontend-design` | Apache-2.0 (у навыка свой LICENSE.txt; у репозитория общей лицензии нет) | Интерфейсы со стилевой дисциплиной | Базовый вариант |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) | MIT | Справочник паттернов UX/UI | Для исследования |
+| [emilkowalski/skills](https://github.com/emilkowalski/skills) | MIT | Взаимодействия и motion | Ревью анимации |
+| [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) | MIT | Технические правила UI | Источник пунктов для `ui_check` |
+| [GoogleChrome/modern-web-guidance](https://github.com/GoogleChrome/modern-web-guidance) | Apache-2.0 | Современные веб-практики | Справочник |
+| [google-labs-code/design.md](https://github.com/google-labs-code/design.md) | Apache-2.0 | Формат дизайн-контекста | Сверить с нашим шаблоном DESIGN.md |
+| [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) | Apache-2.0 | Дизайн → код через Stitch | По желанию |
+| [meta/astryx](https://github.com/meta/astryx) | MIT | Архитектура дизайн-системы | Изучить подход |
+| [nexu-io/open-design](https://github.com/nexu-io/open-design) | Apache-2.0 | Рабочее пространство ИИ-дизайна | Отдельный продукт, не встраиваем |
+| [heydamir/unslop](https://github.com/heydamir/unslop) | **CC-BY-4.0** | Anti-slop проверки | Можно использовать с указанием авторства; это лицензия для контента, не для кода |
+
+Наш собственный короткий чек-лист — [skills/design/references/anti-slop.md](../skills/design/references/anti-slop.md). Он написан своими словами, чужой текст не скопирован.
+
+## Библиотеки для шаблонов
+
+| Библиотека | Лицензия | Решение |
+|---|---|---|
+| [shadcn/ui](https://github.com/shadcn-ui/ui) | MIT | База компонентов шаблонов; переопределять токенами из DESIGN.md |
+| [motion-primitives](https://github.com/ibelick/motion-primitives) | MIT | Отдельные микроанимации |
+| [React Bits](https://github.com/DavidHDev/react-bits) | **MIT + Commons Clause** | В шаблоны не кладём; пользователь может добавить сам |
+| [axe-core](https://github.com/dequelabs/axe-core) | **MPL-2.0** | Нужен `ui_check` для проверки доступности. Нужно решение: разрешить MPL-2.0 как неизменённую зависимость (см. [ROADMAP-NOTES.md](ROADMAP-NOTES.md#7-решения-которые-нужны-от-владельца)) |
+
 ## Смежные проекты (конкуренты-конструкторы)
 
 | Проект | Лицензия | Чему учимся | Чего у них нет |

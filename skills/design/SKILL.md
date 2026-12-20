@@ -1,58 +1,77 @@
 ---
 name: design
-description: Use when building or restyling a user-facing screen, landing page, or component. Picks one clear visual direction, uses only permissively licensed assets, and checks the result in a browser before calling it done.
+description: Use when building or restyling a user-facing screen, landing page, or component. Picks one clear visual direction, writes DESIGN.md, uses only permissively licensed assets, avoids generic AI-looking layouts, and checks the result in a browser before calling it done.
 license: MIT
 metadata:
-  ru: Дизайн экранов и лендингов. Одно направление, только ассеты под открытой лицензией, проверка в браузере.
+  ru: Дизайн экранов и лендингов. Одно направление, DESIGN.md, только ассеты под открытой лицензией, без шаблонного «ИИ-вида», проверка в браузере.
   stage: draft
 ---
 
 # Design
 
-Goal: a screen that looks intentional, works on a phone, and contains nothing the user is not allowed to ship.
+Goal: a screen that looks intentional, does its one job, works on a phone and with a keyboard, and contains nothing the user is not allowed to ship.
 
-## 1. Ask before drawing
+## 1. Product truth first
 
 Ask the person, one question at a time, in plain words:
 
-1. Who is this for and what should they do on this screen? (one action)
-2. Three words for the feeling (for example: calm, fast, trustworthy).
-3. One site they like. Use it as a reference only.
+1. Who is this for, and what is the one thing they should do here?
+2. Is it a site (tell a story, earn trust, lead to one action) or an app (finish a task with little friction)?
+3. Where do the real texts, photos, logo and prices come from?
+4. Three words for the feeling (for example: calm, fast, trustworthy), and one site they like as a reference.
 
-If the person does not know, propose two or three directions in one short paragraph each and let them pick.
+Never invent content: no fake testimonials, customer logos, statistics, ratings or prices. If real content is missing, use clearly marked placeholders and list them for the person.
 
-## 2. Pick one direction and write it down
+## 2. Two or three real directions, then one
 
-Write a short `DESIGN.md` in the project root:
+If no direction exists yet, propose 2–3 directions that differ in concept, composition and type, not only in colour. Describe each in a short paragraph. Let the person pick, then build only that one.
 
-- palette: 1 background, 1 text, 1 accent, 1 muted; check contrast is at least 4.5:1 for body text;
-- type: at most two font families, with their licences (prefer system fonts or fonts under the SIL Open Font License);
-- spacing scale and corner radius;
-- icon set: `lucide` (ISC licence) unless the project already has one.
+## 3. Write DESIGN.md before building
 
-Keep every later change consistent with `DESIGN.md`. Change the file first if the direction changes.
+Create or update `DESIGN.md` in the project root with this outline:
 
-## 3. Licence rule for assets and code
+```
+# Design direction — <product>
+## Product truth: audience, primary job, main flow, business action, content source
+## Art direction: concept and why, references (principles, not copies), anti-patterns to avoid
+## System
+- Type: at most two families, weights, scale, Cyrillic/Latin support, licences
+- Colour tokens: background, surface, text, muted, border, accent, success/warning/error; contrast checked
+- Spacing scale, grid, breakpoints, max width; radius, borders, elevation
+- Icons: one set (lucide, ISC) unless the project has one
+- Imagery: source, licence, crops, formats
+- Motion: durations, easing, reduced-motion fallback
+## UI: navigation, component states, form states, mobile vs desktop behaviour
+## Verification: widths 360/390/768/1440, contrast, keyboard, reduced motion, core flow
+```
 
-- Allowed to copy into the app: code and assets under MIT, Apache-2.0, BSD, ISC, or SIL OFL (fonts), and assets the person created or bought themselves.
-- Reference only, never copy code, text or images: design galleries and paid prompt libraries (see `docs/DESIGN-SOURCES.md` in the vibelane repo). If the person has their own subscription to such a library, they paste the material in themselves.
-- AGPL or GPL code is never copied into the app.
+Keep every later change consistent with `DESIGN.md`; change the file first if the direction changes.
+
+## 4. Licence rule
+
+- Copy into the app only code and assets under MIT, Apache-2.0, BSD, ISC or SIL OFL (fonts), or made or bought by the person.
+- Galleries and paid prompt libraries are references only: take the principle, never the code, text or images. If the person has their own subscription, they paste the material in themselves.
+- "MIT + Commons Clause" (for example React Bits) and GPL/AGPL code: do not add on your own; tell the person the licence and let them decide.
 - Never use a real brand's logo, name or look for the person's product.
 
-## 4. Build
+## 5. Build
 
-- Mobile first: design at 375 px wide, then widen.
-- One primary button per screen.
-- Real text, not lorem ipsum, unless the person asks.
-- Images: give `alt` text; keep each image under ~200 KB.
-- Respect `prefers-reduced-motion` for any animation.
+- Start from the real content and the main task, not from a stock hero + badge + three cards layout.
+- One primary action per screen. Every control works, or is visibly disabled with a reason.
+- Implement hover, focus, active, disabled, loading, empty, error and success states where they apply.
+- Semantic HTML, visible focus, labels on inputs, meaningful `alt` text.
+- One motion library at most; animate transform and opacity; respect `prefers-reduced-motion`; never keep main text hidden behind an animation.
+- Images: set width/height or aspect-ratio, serve WebP/AVIF, lazy-load what is below the fold, keep the main hero image eager.
 
-## 5. Check before saying "done"
+Before finishing, run the anti-slop checklist in `references/anti-slop.md`.
+
+## 6. Check before saying "done"
 
 Run `ui_check` (or open the page in a browser) and show the person:
 
-- a screenshot at phone width and at desktop width;
-- console errors (should be none);
+- screenshots at 390 px and 1440 px wide (add 360 and 768 for public sites);
+- console errors (should be none) and no horizontal scroll or clipped text;
+- the main task done with the keyboard only;
 - accessibility findings and what you fixed.
 
-Without this evidence, do not say the screen is done.
+Without this evidence, do not say the screen is done. If something could not be checked, say exactly what.
