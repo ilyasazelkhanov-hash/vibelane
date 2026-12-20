@@ -1,0 +1,1 @@
+code --add-mcp '{"name":"vibelane","type":"stdio","command":"npx","args":["-y","vibelane@{{VERSION}}"]}'

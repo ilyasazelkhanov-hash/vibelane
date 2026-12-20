@@ -1,6 +1,6 @@
 // GENERATED from packages/server/src/hooks/git-hook.ts by vibelane. Do not edit.
 // Git hooks (pre-commit, pre-push) and a whole-repo scan for CI. Pure: Node built-ins and sibling modules only.
-// Usage: node git-hook.mjs <pre-commit|pre-push|ci>
+// Usage: node git-hook.mjs <pre-commit|pre-push|checks|ci>
 import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -47,7 +47,7 @@ function runScript(name) {
     catch {
         return 0;
     }
-    if (!scripts[name])
+    if (!scripts[name] || /no test specified/.test(scripts[name]))
         return 0;
     console.error(`vibelane: npm run ${name}`);
     const r = spawnSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', ['run', name], {
@@ -81,6 +81,17 @@ export function main(mode) {
         }
         return 0;
     }
+    if (mode === 'checks') {
+        // Same order as run_checks: lint, type check, tests, build. Missing scripts are skipped.
+        for (const s of ['lint', 'typecheck', 'type-check', 'check-types', 'test', 'build']) {
+            const code = runScript(s);
+            if (code !== 0) {
+                console.error(say(`vibelane: проверка «${s}» не прошла.`, `vibelane: "${s}" failed.`));
+                return code;
+            }
+        }
+        return 0;
+    }
     if (mode === 'ci') {
         const files = git(['ls-files', '-z']).split('\0').filter(Boolean);
         return report(scanFiles(files, (f) => {
@@ -92,7 +103,7 @@ export function main(mode) {
             }
         }), say('исправьте и запустите снова', 'fix it and run again'));
     }
-    console.error('usage: git-hook <pre-commit|pre-push|ci>');
+    console.error('usage: git-hook <pre-commit|pre-push|checks|ci>');
     return 0;
 }
 if (process.argv[1] && /git-hook\.(m?js|ts)$/.test(process.argv[1]))

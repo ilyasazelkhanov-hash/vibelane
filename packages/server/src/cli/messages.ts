@@ -1,0 +1,193 @@
+// Every CLI string, in Russian and English, in one place.
+import { detectLang, type Lang } from '../i18n.js';
+
+let forced: Lang | undefined;
+export function setLang(l: string | true | undefined): void {
+  if (l === 'ru' || l === 'en') forced = l;
+}
+
+const M = {
+  help: {
+    en: `vibelane {version}
+Usage:
+  vibelane                      start the MCP server (your agent does this)
+  vibelane setup [--yes]        add guard rails to this project: AGENTS.md, agent hooks, git hooks, CI
+  vibelane doctor               check that everything is in place; says what to fix
+  vibelane connect <client>     show the config for claude | codex | antigravity | cursor | vscode | all
+         [--write] [--scope user|project] [--url https://...]
+  vibelane scan                 look for secrets and vulnerable packages
+  vibelane uninstall [--yes]    remove what setup added
+Options: --lang ru|en, --dir <project folder>`,
+    ru: `vibelane {version}
+Как пользоваться:
+  vibelane                      запустить MCP-сервер (это делает ваш агент)
+  vibelane setup [--yes]        поставить ограждения в проект: AGENTS.md, хуки агента, git-хуки, CI
+  vibelane doctor               проверить, всё ли на месте, и подсказать, что исправить
+  vibelane connect <клиент>     показать настройки для claude | codex | antigravity | cursor | vscode | all
+         [--write] [--scope user|project] [--url https://...]
+  vibelane scan                 найти секреты и уязвимые пакеты
+  vibelane uninstall [--yes]    убрать то, что поставил setup
+Параметры: --lang ru|en, --dir <папка проекта>`,
+  },
+  unknownCommand: {
+    en: 'Unknown command "{cmd}". Run: npx vibelane --help',
+    ru: 'Неизвестная команда «{cmd}». Запустите: npx vibelane --help',
+  },
+  // connect
+  connectWhich: {
+    en: 'Which agent? Run: npx vibelane connect claude (or codex, antigravity, cursor, vscode, all)',
+    ru: 'Для какого агента? Запустите: npx vibelane connect claude (или codex, antigravity, cursor, vscode, all)',
+  },
+  connectPut: { en: 'Put this into {file}:', ru: 'Добавьте это в {file}:' },
+  connectRun: { en: 'Run this command:', ru: 'Выполните команду:' },
+  connectOr: {
+    en: 'Or let vibelane do it (a backup is kept): npx vibelane connect {client} --write',
+    ru: 'Или пусть vibelane сделает это сам (копия старого файла сохранится): npx vibelane connect {client} --write',
+  },
+  connectNoWrite: {
+    en: 'Automatic writing is not available for {client}: its config format is not verified yet. Copy the text above by hand.',
+    ru: 'Для {client} автоматическая запись пока недоступна: формат не проверен. Скопируйте текст выше вручную.',
+  },
+  connectUnverified: {
+    en: 'Not verified by vibelane yet: check the {client} docs if it does not work.',
+    ru: 'vibelane это ещё не проверял: если не заработает, сверьтесь с документацией {client}.',
+  },
+  connectWrote: { en: 'Done: {file}', ru: 'Готово: {file}' },
+  connectBackup: { en: 'Old version saved as {file}', ru: 'Старая версия сохранена: {file}' },
+  connectSame: { en: 'Already set up: {file}', ru: 'Уже настроено: {file}' },
+  connectBroken: {
+    en: '{file} is not valid JSON, so I did not touch it. Fix or rename it, then run the command again.',
+    ru: 'В {file} ошибка формата JSON, поэтому я его не трогал. Исправьте или переименуйте файл и запустите команду снова.',
+  },
+  connectRestart: {
+    en: 'Restart {client} so it picks up the change.',
+    ru: 'Перезапустите {client}, чтобы он увидел изменения.',
+  },
+  codexTrust: {
+    en: 'Codex reads a project config only in a trusted project.',
+    ru: 'Codex читает настройки проекта только в доверенном проекте.',
+  },
+  // setup
+  setupPlan: {
+    en: 'vibelane setup will change this project ({dir}):',
+    ru: 'vibelane setup изменит этот проект ({dir}):',
+  },
+  create: { en: 'create', ru: 'создать' },
+  update: { en: 'update', ru: 'дополнить' },
+  skip: { en: 'skip', ru: 'пропустить' },
+  setupAsk: { en: 'Apply these changes?', ru: 'Применить эти изменения?' },
+  setupNoTty: {
+    en: 'Nothing was changed. To apply, run: npx vibelane setup --yes',
+    ru: 'Ничего не изменено. Чтобы применить, запустите: npx vibelane setup --yes',
+  },
+  setupCancelled: { en: 'Cancelled. Nothing was changed.', ru: 'Отменено. Ничего не изменено.' },
+  setupDone: {
+    en: 'Done. Next: commit these files (git add -A && git commit -m "Add vibelane guard rails"), then restart your agent.',
+    ru: 'Готово. Дальше: закоммитьте эти файлы (git add -A && git commit -m "Add vibelane guard rails") и перезапустите агента.',
+  },
+  setupNoGit: {
+    en: 'no git in this folder: run git init first',
+    ru: 'в папке нет git: сначала выполните git init',
+  },
+  setupForeignHook: {
+    en: 'a different hook is already there; vibelane did not replace it',
+    ru: 'там уже есть другой хук; vibelane его не заменил',
+  },
+  setupHooksPath: {
+    en: 'git uses another hooks folder ({path}), for example husky; add "node .vibelane/hooks/git-hook.mjs {hook}" there yourself',
+    ru: 'git берёт хуки из другой папки ({path}), например husky; добавьте туда строку «node .vibelane/hooks/git-hook.mjs {hook}» сами',
+  },
+  setupBroken: {
+    en: '{file} is not valid JSON; fix it and run setup again',
+    ru: 'в {file} ошибка JSON; исправьте и запустите setup снова',
+  },
+  // uninstall
+  uninstallNothing: {
+    en: 'vibelane setup was not run here: nothing to remove.',
+    ru: 'vibelane setup здесь не запускался: убирать нечего.',
+  },
+  uninstallPlan: {
+    en: 'vibelane uninstall will remove from this project:',
+    ru: 'vibelane uninstall уберёт из проекта:',
+  },
+  uninstallAsk: { en: 'Remove?', ru: 'Убрать?' },
+  uninstallKept: {
+    en: 'kept, because you changed it: {file}',
+    ru: 'оставлен, потому что вы его меняли: {file}',
+  },
+  uninstallDone: {
+    en: 'Done. vibelane guard rails are removed.',
+    ru: 'Готово. Ограждения vibelane убраны.',
+  },
+  uninstallNoTty: {
+    en: 'Nothing was removed. To remove, run: npx vibelane uninstall --yes',
+    ru: 'Ничего не убрано. Чтобы убрать, запустите: npx vibelane uninstall --yes',
+  },
+  // doctor
+  doctorTitle: { en: 'vibelane doctor: {dir}', ru: 'vibelane doctor: {dir}' },
+  doctorAllGood: { en: 'Everything is in place.', ru: 'Всё на месте.' },
+  doctorProblems: {
+    en: '{n} problem(s) to fix, {t} tip(s).',
+    ru: 'Нужно исправить: {n}. Советов: {t}.',
+  },
+  docNode: { en: 'Node.js {v}', ru: 'Node.js {v}' },
+  docNodeOld: {
+    en: 'Node.js {v} is too old. Install Node.js 22 or newer from nodejs.org.',
+    ru: 'Node.js {v} устарел. Установите Node.js 22 или новее с сайта nodejs.org.',
+  },
+  docGit: { en: 'git is installed', ru: 'git установлен' },
+  docGitMissing: {
+    en: 'git is not installed. Install it from git-scm.com: it keeps checkpoints of your work.',
+    ru: 'git не установлен. Установите его с git-scm.com: он хранит контрольные точки работы.',
+  },
+  docRepo: { en: 'the project is in git', ru: 'проект под git' },
+  docRepoMissing: {
+    en: 'the project is not in git yet. Run: git init',
+    ru: 'проект ещё не под git. Выполните: git init',
+  },
+  docEnvTracked: {
+    en: '.env is in git: your secrets may be public. Run: git rm --cached .env, add .env to .gitignore, then change the keys.',
+    ru: '.env попал в git: секреты могут быть видны всем. Выполните git rm --cached .env, добавьте .env в .gitignore и смените ключи.',
+  },
+  docEnvIgnored: { en: '.env is ignored by git', ru: '.env исключён из git' },
+  docEnvNotIgnored: {
+    en: '.gitignore does not list .env. Add a line: .env',
+    ru: 'В .gitignore нет .env. Добавьте строку: .env',
+  },
+  docChecks: { en: 'checks found: {list}', ru: 'найдены проверки: {list}' },
+  docNoChecks: {
+    en: 'no lint/test/build scripts in package.json. Ask your agent to add at least "test" and "build".',
+    ru: 'в package.json нет скриптов lint/test/build. Попросите агента добавить хотя бы «test» и «build».',
+  },
+  docSetup: { en: 'guard rails installed ({list})', ru: 'ограждения установлены ({list})' },
+  docNoSetup: {
+    en: 'guard rails are not installed. Run: npx vibelane setup',
+    ru: 'ограждения не установлены. Запустите: npx vibelane setup',
+  },
+  docClient: {
+    en: '{client} knows about vibelane ({file})',
+    ru: '{client} знает о vibelane ({file})',
+  },
+  docNoClient: {
+    en: 'no agent is connected to vibelane yet. Run: npx vibelane connect claude (or codex, antigravity)',
+    ru: 'ни один агент ещё не подключён к vibelane. Запустите: npx vibelane connect claude (или codex, antigravity)',
+  },
+  docRg: {
+    en: 'ripgrep is installed (fast code search)',
+    ru: 'ripgrep установлен (быстрый поиск по коду)',
+  },
+  docNoRg: {
+    en: 'ripgrep is not installed: code search still works, just slower. Optional: install ripgrep.',
+    ru: 'ripgrep не установлен: поиск по коду работает, но медленнее. По желанию установите ripgrep.',
+  },
+  // scan
+  scanTitle: { en: 'vibelane scan: {dir}', ru: 'vibelane scan: {dir}' },
+} satisfies Record<string, { en: string; ru: string }>;
+
+export type CliKey = keyof typeof M;
+
+export function m(key: CliKey, vars: Record<string, string | number> = {}): string {
+  return M[key][forced ?? detectLang()].replace(/\{(\w+)\}/g, (_, k: string) =>
+    String(vars[k] ?? `{${k}}`),
+  );
+}

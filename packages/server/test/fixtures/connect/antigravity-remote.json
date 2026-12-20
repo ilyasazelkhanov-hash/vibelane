@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "vibelane": {
+      "serverUrl": "https://mcp.example.com/mcp"
+    }
+  }
+}

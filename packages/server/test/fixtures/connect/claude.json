@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "vibelane": {
+      "command": "npx",
+      "args": ["-y", "vibelane@{{VERSION}}"]
+    }
+  }
+}
