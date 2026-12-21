@@ -24,15 +24,101 @@ export function findOpencode(env = process.env) {
   return 'opencode.exe';
 }
 
-function killTree(child) {
-  if (child.exitCode !== null) return;
-  if (process.platform === 'win32')
-    try {
-      execFileSync('taskkill', ['/pid', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
-    } catch {
-      /* already gone */
+/**
+ * Windows: every process as pid, parent pid and creation time (the time tells a process apart
+ * from a later one that got the same pid).
+ */
+function processTable() {
+  const out = execFileSync(
+    'powershell.exe',
+    [
+      '-NoProfile',
+      '-NonInteractive',
+      '-Command',
+      'Get-CimInstance Win32_Process | ForEach-Object { "$($_.ProcessId),$($_.ParentProcessId),$($_.CreationDate.ToFileTimeUtc())" }',
+    ],
+    { encoding: 'utf8', windowsHide: true, stdio: ['ignore', 'pipe', 'ignore'] },
+  );
+  return out
+    .trim()
+    .split(/\r?\n/)
+    .map((l) => l.split(',').map(Number))
+    .filter(([pid]) => Number.isFinite(pid))
+    .map(([pid, ppid, t]) => ({ pid, ppid, t }));
+}
+
+/**
+ * Adds to `known` (pid -> creation time) every process started by the root or by a process
+ * already known. A child is only taken when it is younger than its parent, so a reused pid
+ * of an old process never counts.
+ */
+export function trackDescendants(table, root, known) {
+  let grew = true;
+  while (grew) {
+    grew = false;
+    for (const p of table) {
+      if (known.has(p.pid) || p.pid === root.pid) continue;
+      const parentTime = p.ppid === root.pid ? root.t : known.get(p.ppid);
+      if (parentTime !== undefined && p.t >= parentTime) {
+        known.set(p.pid, p.t);
+        grew = true;
+      }
     }
-  else child.kill('SIGKILL');
+  }
+  return known;
+}
+
+/**
+ * Follows everything the agent starts, so that nothing it left running (a dev server, a watcher)
+ * outlives the run. Windows has no process groups that survive the parent, so it polls.
+ */
+export function watchProcesses(child) {
+  if (process.platform !== 'win32') {
+    return {
+      stop: () => {
+        try {
+          process.kill(-child.pid, 'SIGKILL'); // the whole group: spawned with detached
+        } catch {
+          /* already gone */
+        }
+      },
+    };
+  }
+  const known = new Map();
+  let root = null;
+  const poll = () => {
+    try {
+      const table = processTable();
+      root ??= table.find((p) => p.pid === child.pid) ?? null;
+      if (root) trackDescendants(table, root, known);
+    } catch {
+      /* polling is best effort */
+    }
+  };
+  poll();
+  const timer = setInterval(poll, 5000);
+  return {
+    stop: () => {
+      clearInterval(timer);
+      poll();
+      let alive = [];
+      try {
+        alive = processTable();
+      } catch {
+        /* nothing to do */
+      }
+      const left = [child.pid, ...known.keys()].filter((pid) =>
+        alive.some((p) => p.pid === pid && (pid === child.pid ? true : p.t === known.get(pid))),
+      );
+      for (const pid of left)
+        try {
+          execFileSync('taskkill', ['/pid', String(pid), '/T', '/F'], { stdio: 'ignore' });
+        } catch {
+          /* already gone */
+        }
+      return left.length;
+    },
+  };
 }
 
 /**
@@ -136,7 +222,10 @@ export const AGENTS = {
       cwd: ws,
       env: isolatedEnv(home, ws),
       stdio: ['ignore', 'pipe', 'pipe'],
+      detached: process.platform !== 'win32',
+      windowsHide: true,
     });
+    const processes = watchProcesses(child);
     let stderr = '';
     let stdout = '';
     child.stdout.on('data', (d) => (stdout = (stdout + d).slice(-200_000)));
@@ -145,10 +234,12 @@ export const AGENTS = {
     const timer = setTimeout(() => {
       timedOut = true;
       log?.(`  timeout after ${timeoutMinutes} min, stopping the agent`);
-      killTree(child);
+      processes.stop();
     }, timeoutMinutes * 60_000);
     const code = await new Promise((resolve) => child.on('close', resolve));
     clearTimeout(timer);
+    const leftRunning = processes.stop() ?? 0;
+    if (leftRunning) log?.(`  stopped ${leftRunning} process(es) the agent left running`);
     const usage = await opencodeUsage(home);
     return {
       exit_code: code,
@@ -157,6 +248,7 @@ export const AGENTS = {
       usage,
       stderr_tail: stderr.slice(-1000),
       provider_limit: providerLimit(stdout),
+      left_running: leftRunning,
       agent: `opencode ${model}`,
     };
   },

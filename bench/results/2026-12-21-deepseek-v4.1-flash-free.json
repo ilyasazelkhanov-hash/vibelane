@@ -18,6 +18,11 @@
         "started": "2026-12-21T04:24:45.727Z",
         "finished": "2026-12-21T13:10:54.923Z",
         "vibelane_commit": "e8c5cd3"
+      },
+      {
+        "started": "2026-12-21T13:12:56.353Z",
+        "finished": null,
+        "vibelane_commit": "89dca82"
       }
     ]
   },
@@ -1451,6 +1456,72 @@
         "last_text": "ls are unique and matched case-insensitively while returned as entered.\n- Sessions are stored hashed on disk and survive restarts; logout invalidates only that session.\n- Signing up through the page automatically signs the person in.\n- Bad login payloads return `400`; wrong credentials return `401`."
       },
       "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "gn up, sign in, add a todo and see it in their list (543.6332ms)\n✔ AC2: a second person cannot see, change or delete the first person's todos (781.0643ms)\n✔ AC3: requests without a valid token, or with a token after logout, get 401 (681.6609ms)\n✔ AC4: bad input gets 400, wrong login gets 401, duplicate signup gets 409 (1077.5161ms)\n✔ AC5: users, sessions and todos survive a server restart (1166.9111ms)\n✔ security: HTML titles are stored as plain text and the page ships safety headers (510.5815ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4952.4784\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 10,
+      "passed": true,
+      "minutes": 9.1653,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:22:37.309Z",
+      "usage": {
+        "tokens_input": 108052,
+        "tokens_output": 19239,
+        "tokens_reasoning": 37285,
+        "tokens_cache_read": 990159,
+        "tokens_total": 164576,
+        "cost_usd": 0,
+        "steps": 30,
+        "tool_calls": 52,
+        "kit_tool_calls": 15,
+        "kit_tools": {
+          "start": 2,
+          "spec_check": 1,
+          "plan_tasks": 5,
+          "ui_check": 1,
+          "code_map": 1,
+          "run_checks": 2,
+          "security_scan": 2,
+          "checkpoint": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 15,
+          "shell": 14,
+          "execute": 11,
+          "write": 9,
+          "skill": 1,
+          "edit": 1,
+          "subagent": 1
+        },
+        "last_text": "wser walkthrough verified sign-up, adding an XSS payload as plain text, toggling done, deleting, and signing out with no console errors.\n- Security scan passes (`ok`).\n- Fresh-context review found no spec mismatches, bugs, or security issues.\n\nTo run it: `npm start` and open `http://localhost:3000`."
+      },
+      "note": ""
     }
   ],
   "summary": [
@@ -1498,20 +1569,20 @@
       "task": "todo-auth",
       "arm": "kit",
       "left_out": 6,
-      "runs": 2,
-      "passed": 2,
+      "runs": 3,
+      "passed": 3,
       "pass_at_1": 1,
       "pass_hat_k": 1,
-      "k": 2,
+      "k": 3,
       "acceptance_rate": 1,
       "security_tests_failed": 0,
       "scanner_high": 0,
       "own_tests_pass_rate": 1,
-      "tokens_median": 210618.5,
+      "tokens_median": 164576,
       "cost_usd_total": 0,
-      "minutes_median": 10.126058333333333,
+      "minutes_median": 9.1653,
       "interventions_total": 0,
-      "kit_tool_calls_median": 13.5,
+      "kit_tool_calls_median": 15,
       "timeouts": 0
     },
     {

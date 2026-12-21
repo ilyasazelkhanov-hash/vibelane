@@ -184,6 +184,7 @@ export async function runBench(o, log = console.log, { wait = sleep } = {}) {
       contaminated,
       left_out,
       provider_limit: limited,
+      left_running: run.left_running ?? 0,
       stderr_tail: run.stderr_tail ?? '',
       finished: new Date().toISOString(),
       usage: { ...run.usage, last_text: run.usage.last_text.slice(-300) },
@@ -202,8 +203,14 @@ export async function runBench(o, log = console.log, { wait = sleep } = {}) {
         : `  ${g.passed ? 'PASS' : 'fail'} acceptance ${g.acceptance.passed}/${g.acceptance.total}, own tests ${g.own_tests.passed ? 'green' : 'red'}, scanner high ${g.scan.high}, ${run.minutes.toFixed(1)} min, ${run.usage.tokens_total} tokens`,
     );
     save();
-    if (!o.keep) rmSync(home, { recursive: true, force: true, maxRetries: 3 });
-    else log(`  kept: ${ws}`);
+    if (o.keep) log(`  kept: ${ws}`);
+    else
+      try {
+        rmSync(home, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 });
+      } catch (e) {
+        // Something still holds a file: keep going, the folder is only scratch space.
+        log(`  could not remove ${home} (${e.code ?? e.message}); delete it later`);
+      }
     return record;
   }
 

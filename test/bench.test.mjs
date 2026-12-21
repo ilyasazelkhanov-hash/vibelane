@@ -10,6 +10,7 @@ import {
   kitCalls,
   opencodeUsage,
   providerLimit,
+  trackDescendants,
 } from '../bench/lib/agents.mjs';
 import { parseTap } from '../bench/lib/grade.mjs';
 import { passAtK, passHatK, summarize } from '../bench/lib/metrics.mjs';
@@ -325,4 +326,30 @@ test('a run the provider refused is left out, waited for and run again; --resume
     delete AGENTS.flaky;
     rmSync(out, { recursive: true, force: true, maxRetries: 3 });
   }
+});
+
+test('processes the agent started are followed, even after their parent exits', () => {
+  const root = { pid: 10, ppid: 1, t: 100 };
+  const known = new Map();
+  // The agent's shell (20) starts npm (30), which starts a server (40).
+  trackDescendants(
+    [root, { pid: 20, ppid: 10, t: 110 }, { pid: 30, ppid: 20, t: 120 }],
+    root,
+    known,
+  );
+  // Later the shell is gone; the server appears under npm; pid 20 now belongs to an old process.
+  trackDescendants(
+    [
+      root,
+      { pid: 30, ppid: 20, t: 120 },
+      { pid: 40, ppid: 30, t: 130 },
+      { pid: 50, ppid: 7, t: 50 },
+    ],
+    root,
+    known,
+  );
+  assert.deepEqual([...known.keys()].sort(), [20, 30, 40]);
+  // A process that took a known pid but is older than its supposed parent is never taken.
+  const k2 = trackDescendants([root, { pid: 60, ppid: 10, t: 90 }], root, new Map());
+  assert.equal(k2.size, 0);
 });
