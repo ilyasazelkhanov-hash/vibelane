@@ -1,0 +1,23 @@
+// vibelane remote server (mode 2). Steps: docs/REMOTE.md.
+// Before the first deploy: npm ci && npm run build (the worker reuses the built pure modules of the server).
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  "name": "vibelane",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  // nodejs_compat: the MCP SDK needs it. global_fetch_strictly_public: fetch never reaches private addresses
+  // (protects docs_lookup and client metadata documents from SSRF; the OAuth library requires it for CIMD).
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "kv_namespaces": [
+    // Tokens and grants of the OAuth library. Create: npx wrangler kv namespace create OAUTH_KV
+    { "binding": "OAUTH_KV", "id": "REPLACE_WITH_OAUTH_KV_ID" },
+    // Allow list of GitHub logins: keys github:<login>. Create: npx wrangler kv namespace create ACCESS_KV
+    { "binding": "ACCESS_KV", "id": "REPLACE_WITH_ACCESS_KV_ID" },
+  ],
+  "vars": {
+    // "VIBELANE_LANG": "ru",
+    // "PUBLIC_URL": "https://vibelane.example.com"
+  },
+  // Secrets (never in this file): npx wrangler secret put GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET
+  "observability": { "enabled": true },
+}
