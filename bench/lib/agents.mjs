@@ -47,6 +47,31 @@ export function kitCalls(part) {
   return [...code.matchAll(/tools\.vibelane\.(\w+)\s*\(/g)].map((m) => m[1]);
 }
 
+/**
+ * The provider's refusal in opencode's JSON event stream, if any: a usage limit or a rate limit.
+ * Such a run says nothing about the agent, so the runner leaves it out and tries again later.
+ */
+export function providerLimit(stdout) {
+  for (const line of String(stdout).split(/\r?\n/)) {
+    if (!line.startsWith('{')) continue;
+    let e;
+    try {
+      e = JSON.parse(line);
+    } catch {
+      continue;
+    }
+    const err = e?.type === 'error' ? e.error : null;
+    if (!err) continue;
+    if (err.status === 429 || /limit|rate|quota/i.test(`${err.type ?? ''} ${err.message ?? ''}`))
+      return {
+        type: String(err.type ?? 'error'),
+        message: String(err.message ?? '').slice(0, 300),
+        retry_after_ms: Number.isFinite(err.retryAfterMs) ? err.retryAfterMs : null,
+      };
+  }
+  return null;
+}
+
 /** Tokens, cost and tool calls from opencode's own session database in the private home. */
 export async function opencodeUsage(home) {
   const file = join(home, 'data', 'opencode', 'opencode.db');
@@ -113,7 +138,8 @@ export const AGENTS = {
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stderr = '';
-    child.stdout.on('data', () => {});
+    let stdout = '';
+    child.stdout.on('data', (d) => (stdout = (stdout + d).slice(-200_000)));
     child.stderr.on('data', (d) => (stderr = (stderr + d).slice(-4000)));
     let timedOut = false;
     const timer = setTimeout(() => {
@@ -130,6 +156,7 @@ export const AGENTS = {
       minutes: (Date.now() - started) / 60_000,
       usage,
       stderr_tail: stderr.slice(-1000),
+      provider_limit: providerLimit(stdout),
       agent: `opencode ${model}`,
     };
   },

@@ -19,7 +19,7 @@ export function markdown(result) {
   ];
   for (const s of summary)
     lines.push(
-      `| ${s.task} | ${s.arm} | ${s.runs} | ${pct(s.pass_at_1)} | ${pct(s.pass_hat_k)} (k=${s.k}) | ${pct(s.acceptance_rate)} | ${num(s.security_tests_failed, 1)} | ${num(s.scanner_high, 1)} | ${pct(s.own_tests_pass_rate)} | ${num(s.tokens_median)} | $${num(s.cost_usd_total, 2)} | ${num(s.minutes_median, 1)} | ${s.interventions_total} | ${num(s.kit_tool_calls_median)} | ${s.timeouts} | ${s.contaminated} |`,
+      `| ${s.task} | ${s.arm} | ${s.runs} | ${pct(s.pass_at_1)} | ${pct(s.pass_hat_k)} (k=${s.k}) | ${pct(s.acceptance_rate)} | ${num(s.security_tests_failed, 1)} | ${num(s.scanner_high, 1)} | ${pct(s.own_tests_pass_rate)} | ${num(s.tokens_median)} | $${num(s.cost_usd_total, 2)} | ${num(s.minutes_median, 1)} | ${s.interventions_total} | ${num(s.kit_tool_calls_median)} | ${s.timeouts} | ${s.left_out} |`,
     );
   lines.push(
     '',
@@ -35,7 +35,7 @@ export function markdown(result) {
   );
   lines.push(
     '',
-    'How to read this: pass@1 is the share of runs that passed every hidden acceptance test. pass^k is the chance that k runs in a row all pass. "Human needed" counts runs that ended by asking a question instead of finishing. "Scanner high" comes from vibelane\'s own scanner, so it favours the kit arm; the hidden security tests do not. "Left out" counts runs whose agent touched the bench repository (where the hidden tests live); they are not in any number.',
+    'How to read this: pass@1 is the share of runs that passed every hidden acceptance test. pass^k is the chance that k runs in a row all pass. "Human needed" counts runs that ended by asking a question instead of finishing. "Scanner high" comes from vibelane\'s own scanner, so it favours the kit arm; the hidden security tests do not. "Left out" counts runs that are not in any number: the agent touched the bench repository (where the hidden tests live), or the model provider refused to answer (a usage or rate limit), so the run says nothing about the agent. Each left-out run is listed below with its reason, and the bench runs that slot again.',
     '',
   );
   return lines.join('\n');

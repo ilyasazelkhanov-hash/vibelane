@@ -37,14 +37,14 @@ export function summarize(runs, k) {
   }
   return [...groups.values()].map((all) => {
     // A run that touched the bench repository could have seen the hidden tests: it does not count.
-    const list = all.filter((r) => !r.contaminated);
+    const list = all.filter((r) => !r.contaminated && !r.left_out);
     const n = list.length;
     const c = list.filter((r) => r.passed).length;
     const ok = (f) => list.map(f).filter((x) => typeof x === 'number');
     return {
       task: all[0].task,
       arm: all[0].arm,
-      contaminated: all.length - list.length,
+      left_out: all.length - list.length,
       runs: n,
       passed: c,
       pass_at_1: passAtK(n, c, 1),

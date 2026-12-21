@@ -1,14 +1,20 @@
 // The bench itself is tested with a fake agent, so CI needs no model, no network and no key.
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { findOpencode, kitCalls, opencodeUsage } from '../bench/lib/agents.mjs';
+import {
+  AGENTS,
+  findOpencode,
+  kitCalls,
+  opencodeUsage,
+  providerLimit,
+} from '../bench/lib/agents.mjs';
 import { parseTap } from '../bench/lib/grade.mjs';
 import { passAtK, passHatK, summarize } from '../bench/lib/metrics.mjs';
 import { isolatedEnv, mentionsRepo, REPO } from '../bench/lib/workspace.mjs';
-import { askedHuman, loadTasks, parseArgs, runBench } from '../bench/run.mjs';
+import { askedHuman, classifyOld, loadTasks, parseArgs, runBench } from '../bench/run.mjs';
 
 test('pass@k and pass^k', () => {
   assert.equal(passAtK(3, 3, 1), 1);
@@ -91,7 +97,7 @@ test('a run that touched the repository is left out of the numbers', () => {
     interventions: 0,
   });
   const [s] = summarize([run(true, true), run(false, false)], 3);
-  assert.equal(s.contaminated, 1);
+  assert.equal(s.left_out, 1);
   assert.equal(s.runs, 1);
   assert.equal(s.pass_at_1, 0);
   const [none] = summarize([run(true, true)], 3);
@@ -217,5 +223,106 @@ test('usage is read from an opencode session database', async () => {
     assert.equal(u.last_text, 'Done.');
   } finally {
     rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test('a provider limit is recognised in the event stream', () => {
+  const line = JSON.stringify({
+    type: 'error',
+    error: {
+      type: 'provider.free-limit',
+      message: 'Free usage limit reached.',
+      status: 429,
+      retryAfterMs: 3751000,
+    },
+  });
+  assert.deepEqual(providerLimit(`{"type":"step"}\n${line}\n`), {
+    type: 'provider.free-limit',
+    message: 'Free usage limit reached.',
+    retry_after_ms: 3751000,
+  });
+  assert.equal(
+    providerLimit('{"type":"error","error":{"type":"tool","message":"file not found"}}'),
+    null,
+  );
+  assert.equal(providerLimit('not json'), null);
+});
+
+test('a run the provider refused is left out, waited for and run again; --resume redoes only missing runs', async () => {
+  const out = mkdtempSync(join(tmpdir(), 'bench-out-'));
+  let calls = 0;
+  AGENTS.flaky = async (ctx) => {
+    calls++;
+    const r = await AGENTS.fake(ctx);
+    return calls === 1
+      ? {
+          ...r,
+          exit_code: 1,
+          provider_limit: { type: 'provider.free-limit', message: 'limit', retry_after_ms: 60_000 },
+        }
+      : r;
+  };
+  const waits = [];
+  try {
+    const o = {
+      ...parseArgs([
+        '--agent',
+        'fake',
+        '--tasks',
+        'tip-calculator',
+        '--arms',
+        'bare',
+        '--k',
+        '1',
+        '--out',
+        out,
+        '--id',
+        'lim',
+      ]),
+      agent: 'flaky',
+    };
+    const res = await runBench(o, () => {}, { wait: async (ms) => waits.push(ms) });
+    assert.deepEqual(
+      res.runs.map((r) => r.left_out),
+      ['provider-limit', null],
+    );
+    assert.deepEqual(waits, [75_000], 'retry_after plus 15 s');
+    assert.equal(res.summary[0].runs, 1);
+    assert.equal(res.summary[0].left_out, 1);
+    assert.equal(res.summary[0].pass_at_1, 1);
+
+    // An old file: one good run and one that never started; --resume reruns only the second.
+    const old = JSON.parse(readFileSync(join(out, 'lim.json'), 'utf8'));
+    old.meta.k = 2;
+    old.meta.agent = 'fake';
+    const good = old.runs[1];
+    const dead = {
+      ...good,
+      round: 2,
+      passed: false,
+      exit_code: 1,
+      left_out: undefined,
+      usage: { ...good.usage, tokens_total: 0 },
+    };
+    delete dead.left_out;
+    old.runs = [good, dead];
+    assert.equal(classifyOld(dead).left_out, 'not-started');
+    assert.equal(classifyOld(good).left_out, null);
+    const file = join(out, 'old.json');
+    writeFileSync(file, JSON.stringify(old));
+    const resumed = await runBench({ ...parseArgs(['--out', out]), resume: file }, () => {});
+    assert.deepEqual(
+      resumed.runs.map((r) => [r.round, r.left_out ?? null, r.passed]),
+      [
+        [1, null, true],
+        [2, 'not-started', false],
+        [2, null, true],
+      ],
+    );
+    assert.equal(resumed.meta.sessions.length, 2, 'the first session and the resume');
+    assert.equal(resumed.summary[0].runs, 2);
+  } finally {
+    delete AGENTS.flaky;
+    rmSync(out, { recursive: true, force: true, maxRetries: 3 });
   }
 });

@@ -25,6 +25,9 @@ export function parseArgs(argv) {
     out: join(REPO, 'bench', 'results'),
     keep: false,
     id: null,
+    resume: null,
+    maxWaitMinutes: 90,
+    limitRetries: 3,
   };
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
@@ -37,6 +40,8 @@ export function parseArgs(argv) {
     else if (a === '--out') o.out = v();
     else if (a === '--id') o.id = v();
     else if (a === '--keep') o.keep = true;
+    else if (a === '--resume') o.resume = v();
+    else if (a === '--max-wait') o.maxWaitMinutes = Number(v());
     else throw new Error(`Unknown option ${a}`);
   }
   if (!AGENTS[o.agent])
@@ -72,11 +77,45 @@ const commit = () => {
 /** A run "needed a human" when the agent stopped with a question instead of finishing. */
 export const askedHuman = (text) => /\?\s*$/.test((text ?? '').trim());
 
-export async function runBench(o, log = console.log) {
+/** A run counts unless it was left out: it touched the repository, or the model never worked. */
+export const counts = (r) => !r.left_out && !r.contaminated;
+
+/**
+ * Runs saved before the bench kept provider errors: a non-zero exit with no tokens at all means
+ * the model never answered (on 21.12.2026 that was OpenCode Zen's free usage limit).
+ */
+export function classifyOld(r) {
+  if (r.left_out || r.contaminated) return r;
+  if (r.exit_code && !(r.usage?.tokens_total > 0))
+    return {
+      ...r,
+      left_out: 'not-started',
+      note: 'the model never answered (no tokens): left out',
+    };
+  return r;
+}
+
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+export async function runBench(o, log = console.log, { wait = sleep } = {}) {
   if (!existsSync(VIBELANE_BIN)) throw new Error('Build first: npm run build');
+  let result;
+  if (o.resume) {
+    // Continue a saved run: keep every run that counts, redo the rest, same settings.
+    result = JSON.parse(readFileSync(o.resume, 'utf8'));
+    result.runs = result.runs.map(classifyOld);
+    Object.assign(o, {
+      agent: result.meta.agent,
+      model: result.meta.model,
+      tasks: result.meta.tasks,
+      arms: result.meta.arms,
+      k: result.meta.k,
+      id: result.meta.id,
+    });
+  }
   const tasks = loadTasks(o.tasks);
   const id = o.id ?? `${new Date().toISOString().slice(0, 16).replace(/[:T]/g, '-')}-${o.agent}`;
-  const result = {
+  result ??= {
     meta: {
       id,
       agent: o.agent,
@@ -94,6 +133,8 @@ export async function runBench(o, log = console.log) {
     runs: [],
     summary: [],
   };
+  const session = { started: new Date().toISOString(), finished: null, vibelane_commit: commit() };
+  result.meta.sessions = [...(result.meta.sessions ?? []), session];
   mkdirSync(o.out, { recursive: true });
   // A real agent gets the kit from a packed copy outside the repository, so nothing it can see
   // points at the hidden tests. The fake agent needs no isolation and no network.
@@ -106,52 +147,85 @@ export async function runBench(o, log = console.log) {
     writeFileSync(join(o.out, `${id}.json`), `${JSON.stringify(result, null, 2)}\n`);
     writeFileSync(join(o.out, `${id}.md`), markdown(result));
   };
+  const done = (task, arm, round) =>
+    result.runs.some((r) => counts(r) && r.task === task && r.arm === arm && r.round === round);
+
+  async function once(task, arm, round) {
+    const { home, ws } = prepare(task, arm, { kit });
+    const run = await AGENTS[o.agent]({
+      ws,
+      home,
+      task,
+      model: o.model,
+      timeoutMinutes: task.timeout_minutes,
+      log,
+      variant: o.variant,
+    });
+    const g = await grade(task, ws);
+    const contaminated = (run.usage.repo_access ?? 0) > 0;
+    const limited = run.provider_limit ?? null;
+    const notStarted = !limited && run.exit_code && !(run.usage.tokens_total > 0);
+    const left_out = contaminated
+      ? 'repository'
+      : limited
+        ? 'provider-limit'
+        : notStarted
+          ? 'not-started'
+          : null;
+    const record = {
+      task: task.id,
+      arm,
+      round,
+      ...g,
+      minutes: run.minutes,
+      timed_out: run.timed_out,
+      exit_code: run.exit_code,
+      interventions: askedHuman(run.usage.last_text) ? 1 : 0,
+      contaminated,
+      left_out,
+      provider_limit: limited,
+      stderr_tail: run.stderr_tail ?? '',
+      finished: new Date().toISOString(),
+      usage: { ...run.usage, last_text: run.usage.last_text.slice(-300) },
+      note:
+        {
+          repository: 'touched the bench repository: left out',
+          'provider-limit': `provider refused (${limited?.type}): left out`,
+          'not-started': 'the model never answered (no tokens): left out',
+        }[left_out] ??
+        (run.timed_out ? 'timeout' : run.exit_code ? `agent exit ${run.exit_code}` : ''),
+    };
+    result.runs.push(record);
+    log(
+      left_out
+        ? `  left out: ${record.note}`
+        : `  ${g.passed ? 'PASS' : 'fail'} acceptance ${g.acceptance.passed}/${g.acceptance.total}, own tests ${g.own_tests.passed ? 'green' : 'red'}, scanner high ${g.scan.high}, ${run.minutes.toFixed(1)} min, ${run.usage.tokens_total} tokens`,
+    );
+    save();
+    if (!o.keep) rmSync(home, { recursive: true, force: true, maxRetries: 3 });
+    else log(`  kept: ${ws}`);
+    return record;
+  }
+
   // Arms alternate inside each round, so a slow hour or a model change hits both arms alike.
   for (let round = 1; round <= o.k; round++)
     for (const task of tasks)
       for (const arm of round % 2 ? o.arms : [...o.arms].reverse()) {
-        log(`[${round}/${o.k}] ${task.id} · ${arm}`);
-        const { home, ws } = prepare(task, arm, { kit });
-        const run = await AGENTS[o.agent]({
-          ws,
-          home,
-          task,
-          model: o.model,
-          timeoutMinutes: task.timeout_minutes,
-          log,
-          variant: o.variant,
-        });
-        const g = await grade(task, ws);
-        const interventions = askedHuman(run.usage.last_text) ? 1 : 0;
-        const contaminated = (run.usage.repo_access ?? 0) > 0;
-        const record = {
-          task: task.id,
-          arm,
-          round,
-          ...g,
-          minutes: run.minutes,
-          timed_out: run.timed_out,
-          exit_code: run.exit_code,
-          interventions,
-          contaminated,
-          usage: { ...run.usage, last_text: run.usage.last_text.slice(-300) },
-          note: contaminated
-            ? 'touched the bench repository: left out of the numbers'
-            : run.timed_out
-              ? 'timeout'
-              : run.exit_code
-                ? `agent exit ${run.exit_code}`
-                : '',
-        };
-        result.runs.push(record);
-        log(
-          `  ${g.passed ? 'PASS' : 'fail'} acceptance ${g.acceptance.passed}/${g.acceptance.total}, own tests ${g.own_tests.passed ? 'green' : 'red'}, scanner high ${g.scan.high}, ${run.minutes.toFixed(1)} min, ${run.usage.tokens_total} tokens`,
-        );
-        save();
-        if (!o.keep) rmSync(home, { recursive: true, force: true, maxRetries: 3 });
-        else log(`  kept: ${ws}`);
+        if (done(task.id, arm, round)) continue;
+        for (let attempt = 0; attempt <= o.limitRetries; attempt++) {
+          log(`[${round}/${o.k}] ${task.id} · ${arm}${attempt ? ` (try ${attempt + 1})` : ''}`);
+          const r = await once(task, arm, round);
+          if (r.left_out !== 'provider-limit' && r.left_out !== 'not-started') break;
+          if (attempt === o.limitRetries) break;
+          const ms =
+            Math.min(r.provider_limit?.retry_after_ms ?? 10 * 60_000, o.maxWaitMinutes * 60_000) +
+            15_000;
+          log(`  waiting ${Math.round(ms / 60_000)} min for the provider limit to reset`);
+          await wait(ms);
+        }
       }
-  result.meta.finished = new Date().toISOString();
+  session.finished = new Date().toISOString();
+  result.meta.finished = session.finished;
   save();
   if (kit && !o.keep) rmSync(kit.dir, { recursive: true, force: true, maxRetries: 3 });
   log(`\nResults: ${join(o.out, `${id}.md`)}`);
