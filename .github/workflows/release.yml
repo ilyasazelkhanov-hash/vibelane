@@ -55,7 +55,7 @@ jobs:
         run: mkdir -p build && npm pack -w packages/server --pack-destination build
       - name: 'Smoke: install the package and start it'
         run: |
-          npm install -g "build/vibelane-${{ steps.version.outputs.version }}.tgz"
+          npm install -g "./build/vibelane-${{ steps.version.outputs.version }}.tgz"
           test "$(vibelane --version)" = "${{ steps.version.outputs.version }}"
           vibelane --help > /dev/null
           node scripts/smoke-stdio.mjs vibelane
@@ -151,7 +151,7 @@ jobs:
           name: packages
           path: build
       - name: Publish with provenance
-        run: npm publish "build/vibelane-${{ needs.package.outputs.version }}.tgz" --provenance --access public
+        run: npm publish "./build/vibelane-${{ needs.package.outputs.version }}.tgz" --provenance --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
