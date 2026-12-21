@@ -25,6 +25,7 @@ const SKIP_DIRS = new Set([
   'vendor',
   'target',
   '.idea',
+  '.vibelane', // vibelane's own hook scripts and screenshots in a set-up project
 ]);
 const SKIP_FILES = new Set([
   'package-lock.json',

@@ -207,3 +207,20 @@ test('cost_report reads the local journal', async () => {
     p.cleanup();
   }
 });
+
+test("a project after vibelane setup is not flagged for vibelane's own hook files", async () => {
+  const { setup } = await import('../dist/cli/setup.js');
+  const { scanProject } = await import('../dist/tools/security_scan.js');
+  const { gitInit } = await import('./helpers.mjs');
+  const p = tmpProject({ 'index.js': 'console.log(1);\n' });
+  try {
+    gitInit(p.dir);
+    assert.equal(await setup({ dir: p.dir, yes: true, log: () => {} }), 0);
+    const out = await scanProject(p.dir, p.dir, { parts: ['secrets', 'code'] });
+    const all = [...out.secrets.findings, ...out.code.findings].map((f) => `${f.file} ${f.rule}`);
+    assert.deepEqual(all, []);
+    assert.equal(out.verdict, 'ok');
+  } finally {
+    p.cleanup();
+  }
+});
