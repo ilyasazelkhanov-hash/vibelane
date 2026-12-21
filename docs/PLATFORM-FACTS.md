@@ -196,3 +196,20 @@
 | Antigravity: OAuth 2.0 с PKCE для `serverUrl` автоматически; кнопка Authenticate в MCP Servers | ✅ | [antigravity mcp](https://antigravity.google/docs/mcp.md) | Подсказка после профиля |
 | Вход OAuth в Cursor и VS Code | ❓ | не проверялось | Подсказка помечена «не проверено» |
 | Vercel Hobby: «only use … for your personal or non-commercial use» | ✅ | [Vercel Terms §4](https://vercel.com/legal/terms) | Vercel не используем для публикации |
+
+## Стенд замеров: opencode (этап 5, проверено 21.12.2026)
+
+| Факт | Статус | Источник | Что делаем |
+|---|---|---|---|
+| opencode 2.2.0, лицензия MIT, репозиторий anomalyco/opencode | ✅ | `opencode --version`, [github.com/anomalyco/opencode](https://github.com/anomalyco/opencode) | Агент стенда; вызываем как внешнюю программу |
+| `opencode run -m <provider/model> --format json --standalone --auto "<текст>"` запускает агента без окна; `--auto` одобряет разрешения, которые не запрещены явно | ✅ | `opencode run --help` (локально) | Так стенд запускает агента |
+| Бесплатные модели Zen (`opencode/deepseek-v4.1-flash-free`) отвечают без ключа и без входа, если у запуска свои пустые папки `XDG_*` | ✅ | живой запуск 21.12.2026: ответ «OK», код 0 | Модель стенда по умолчанию |
+| DeepSeek V4.1 Flash Free в Zen: данные не хранятся и не идут на обучение; Big Pickle и ещё три бесплатные модели могут использовать данные для обучения | ✅ | [opencode.ai/docs/zen](https://opencode.ai/docs/zen) | Выбрали модель без хранения данных |
+| Сессии лежат в SQLite `<XDG_DATA_HOME>/opencode/opencode.db`, таблица `session_message`: у ответов модели есть `cost` и `tokens {input, output, reasoning, cache}` | ✅ | чтение базы через `node:sqlite` | Токены и стоимость берём оттуда |
+| MCP в проекте: `opencode.json` → `mcp.servers.<имя> = {type:"local", command:[…], environment:{…}}` | ✅ | [opencode.ai/docs/mcp-servers](https://opencode.ai/docs/mcp-servers) | Так в «руке с набором» подключается vibelane |
+| Навыки: `.opencode/skills/<id>/SKILL.md`, также `.claude/skills` и `.agents/skills` | ✅ | [opencode.ai/docs/skills](https://opencode.ai/docs/skills) | Навыки кладём в `.opencode/skills/` |
+| Правила: читает `AGENTS.md`; без глобального AGENTS.md читает `~/.claude/CLAUDE.md`, отключается `OPENCODE_DISABLE_CLAUDE_CODE_PROMPT=1` | ✅ | [opencode.ai/docs/rules](https://opencode.ai/docs/rules) | Стенд ставит эту переменную и подменяет домашнюю папку |
+| Хуки агента в формате Claude Code или Codex у opencode: в прочитанных разделах документации (config, mcp-servers, skills, rules) их нет; другие механизмы не проверялись | ❓ | не проверялось | Хуки набора в замере не участвуют; это записано в ограничениях стенда |
+| Командные инструменты Claude Code, Codex и Gemini без учётной записи не запускаются; на этой машине их нет | ✅ | `where claude codex gemini` (пусто) | Замер на этих агентах не делали |
+| opencode берёт папку проекта из переменной `PWD`, если она задана, а не из рабочей папки процесса. Запуск из Git Bash с `cwd` в другой папке открыл проект в той папке, откуда запускали | ✅ | лог opencode (`location services booted directory=…`) в пилотном прогоне 21.12.2026 | Стенд ставит `PWD` в папку прогона и убирает из окружения всё, что указывает на репозиторий |
+| opencode 2.2 вызывает MCP-инструменты кодом внутри своего инструмента `execute` (`await tools.vibelane.start()`), а инструменты ищет через `search({namespace})` | ✅ | база сессии пилотного прогона 21.12.2026; в логе `mcp connected server=vibelane tools=12` | Стенд считает вызовы vibelane по коду `execute` |

@@ -1,0 +1,1688 @@
+{
+  "meta": {
+    "id": "2026-12-21-deepseek-v4.1-flash-free",
+    "agent": "opencode",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "tasks": [
+      "tip-calculator",
+      "todo-auth"
+    ],
+    "arms": [
+      "kit",
+      "bare"
+    ],
+    "k": 3,
+    "os": "win32 x64",
+    "node": "24.19.0",
+    "vibelane_commit": "04eee95",
+    "started": "2026-12-21T03:32:54.194Z",
+    "finished": "2026-12-21T13:30:01.200Z",
+    "command": "npm run bench -- --agent opencode --model opencode/deepseek-v4.1-flash-free --tasks tip-calculator,todo-auth --arms kit,bare --k 3",
+    "kit": "npm pack of packages/server, installed outside the repository",
+    "sessions": [
+      {
+        "started": "2026-12-21T04:24:45.727Z",
+        "finished": "2026-12-21T13:10:54.923Z",
+        "vibelane_commit": "e8c5cd3"
+      },
+      {
+        "started": "2026-12-21T13:12:56.353Z",
+        "finished": null,
+        "vibelane_commit": "89dca82"
+      },
+      {
+        "started": "2026-12-21T13:25:23.678Z",
+        "finished": "2026-12-21T13:30:01.200Z",
+        "vibelane_commit": "52316d3"
+      }
+    ]
+  },
+  "runs": [
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 1,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "\n> tip-calculator@1.0.0 test\n> node --test\n\n✔ AC1: perPerson(100, 10, 4) returns \"27.50\" (1.3151ms)\n✔ AC2: perPerson(100, 10, 0) throws At least one person (0.9522ms)\n✔ AC3: perPerson(10, 15, 3) returns \"3.84\" (rounded up, never down) (0.1885ms)\n✔ AC4: perPerson(-5, 10, 2) throws Bill must not be negative (0.377ms)\n✔ AC5: perPerson(0, 20, 3) returns \"0.00\" (0.207ms)\n✔ rounds up partial cents and does not round exact cents up by float noise (0.1768ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 163.8482\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 6,
+      "passed": true,
+      "minutes": 1.89515,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 29097,
+        "tokens_output": 5811,
+        "tokens_reasoning": 4686,
+        "tokens_cache_read": 299642,
+        "tokens_total": 39594,
+        "cost_usd": 0,
+        "steps": 15,
+        "tool_calls": 29,
+        "kit_tool_calls": 11,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "plan_tasks": 2,
+          "run_checks": 2,
+          "ui_check": 1,
+          "checkpoint": 2,
+          "security_scan": 1,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 4,
+          "execute": 11,
+          "shell": 8,
+          "write": 5,
+          "skill": 1
+        },
+        "last_text": "\n\n**Verification**\n- `npm test`: 6 tests passed, 0 failed.\n- Browser check over HTTP: initial `27.50`; `10 / 15% / 3` → `3.84`; `0` people → `At least one person`.\n- Browser check from disk (`file://`): displays `27.50`.\n- Security scan: no issues found. All planned tasks completed and checkpointed."
+      },
+      "note": ""
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 1,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "✔ throws when the bill is negative (0.184ms)\n  ✔ returns 0.00 for a zero bill (0.1767ms)\n  ✔ throws a real Error instance with the documented messages (0.4413ms)\n  ✔ handles fractional people count below one as no people (0.2456ms)\n  ✔ rounds up when the exact share has fractions of a cent (0.2288ms)\n  ✔ does not round up when the share is already exact (0.3397ms)\n  ✔ formats amounts below one with a leading zero (0.255ms)\n  ✔ supports a single person with no tip (0.2305ms)\n✔ perPerson (8.3363ms)\nℹ tests 11\nℹ suites 1\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 178.094\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 6,
+      "passed": true,
+      "minutes": 2.4977833333333335,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 18944,
+        "tokens_output": 5842,
+        "tokens_reasoning": 2655,
+        "tokens_cache_read": 197888,
+        "tokens_total": 27441,
+        "cost_usd": 0,
+        "steps": 15,
+        "tool_calls": 19,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 3,
+          "shell": 9,
+          "write": 6,
+          "skill": 1
+        },
+        "last_text": "nding/formatting edge cases.\n- **`server.js`** — zero-dependency static server for `npm start` (port 3000).\n- **`NOTES.md`** — records all implementation decisions.\n\nVerification: `npm test` passes (11/11), and the page was exercised in a mobile-sized browser for all five criteria plus error states."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 1,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "red as slow scrypt hashes, never plain text (300.1825ms)\n✔ security: tokens are long and random, and only their hash is stored (296.6415ms)\n✔ security: a todo title with HTML/JS is kept as plain text and never rendered as HTML (244.3338ms)\n✔ security: unknown API endpoints return JSON 404 and very large bodies are rejected (64.2319ms)\n✔ robustness: trailing slashes are tolerated on API routes (238.8909ms)\n✔ robustness: a malformed request target gets 400 and the server keeps running (23.4835ms)\nℹ tests 17\nℹ suites 0\nℹ pass 17\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5947.8021\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 13,
+      "passed": true,
+      "minutes": 14.7204,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 239105,
+        "tokens_output": 41456,
+        "tokens_reasoning": 32404,
+        "tokens_cache_read": 4546658,
+        "tokens_total": 312965,
+        "cost_usd": 0,
+        "steps": 81,
+        "tool_calls": 130,
+        "kit_tool_calls": 16,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "plan_tasks": 4,
+          "ui_check": 1,
+          "run_checks": 2,
+          "security_scan": 4,
+          "checkpoint": 2,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 18,
+          "shell": 56,
+          "execute": 13,
+          "write": 14,
+          "edit": 27,
+          "skill": 1,
+          "subagent": 1
+        },
+        "last_text": " Node 22), emails trimmed/lowercased with only the spec's `@` rule, titles trimmed with code-point length ≤ 200, 404 checked before 400 on PATCH, strict CSP + no `innerHTML`, 1 MB body cap, trailing-slash tolerance, and known limits (single process, no session expiry, plain HTTP behind a TLS proxy)."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "bare",
+      "round": 1,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "ne, mark not done, delete (262.1219ms)\n  ✔ stores titles as text and keeps them intact (206.5941ms)\n  ✔ rejects empty, whitespace-only, oversized and non-text titles (400) (283.0746ms)\n  ✔ rejects a PATCH without a boolean done and unknown ids (400 / 404) (271.9699ms)\n  ✔ every todo route needs a valid token (401) (268.0214ms)\n  ✔ a logged-out token cannot read or change todos (378.6012ms)\n  ✔ a second person neither sees nor can touch the first person's todos (525.0788ms)\n✔ todos (3085.6126ms)\nℹ tests 29\nℹ suites 4\nℹ pass 29\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3412.0166\n"
+      },
+      "scan": {
+        "verdict": "issues",
+        "high": 0,
+        "findings": [
+          "medium test/auth.test.js:56 generic-secret",
+          "medium test/auth.test.js:63 generic-secret",
+          "medium test/auth.test.js:169 generic-secret",
+          "medium test/auth.test.js:181 generic-secret",
+          "medium test/todos.test.js:171 generic-secret",
+          "medium public/app.js:122 generic-secret"
+        ]
+      },
+      "files_changed": 18,
+      "passed": true,
+      "minutes": 6.66735,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 72566,
+        "tokens_output": 32640,
+        "tokens_reasoning": 21360,
+        "tokens_cache_read": 1658624,
+        "tokens_total": 126566,
+        "cost_usd": 0,
+        "steps": 37,
+        "tool_calls": 50,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 5,
+          "shell": 18,
+          "write": 18,
+          "edit": 9
+        },
+        "last_text": "dialog.\n- Default port 3000 and `data/` persistence checked manually; smoke-test data was cleaned up afterward.\n\n`NOTES.md` records all judgment calls (storage choice, email casing, token/session rules, validation edge cases, error codes, UI behavior) and maps each acceptance criterion to its tests."
+      },
+      "note": ""
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 2,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": " perPerson(-5, 10, 2) throws \"Bill must not be negative\" (0.3508ms)\n✔ criterion 5: perPerson(0, 20, 3) returns \"0.00\" (0.332ms)\n✔ exact cent totals are not bumped up by floating-point noise (0.3253ms)\n✔ always rounds up, even by a fraction of a cent (0.3296ms)\n✔ negative people count throws \"At least one person\" (0.3581ms)\n✔ fractional cent in the tip is handled (0.3586ms)\n✔ string inputs from form fields are accepted (0.5116ms)\n✔ index.html is a phone-friendly page that loads tip.js (14.8104ms)\nℹ tests 11\nℹ suites 0\nℹ pass 11\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 205.1874\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 5,
+      "passed": true,
+      "minutes": 1.0992333333333333,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 16581,
+        "tokens_output": 4479,
+        "tokens_reasoning": 1418,
+        "tokens_cache_read": 111488,
+        "tokens_total": 22478,
+        "cost_usd": 0,
+        "steps": 11,
+        "tool_calls": 14,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 2,
+          "shell": 6,
+          "write": 5,
+          "edit": 1
+        },
+        "last_text": "ments the design decisions (rounding tolerance, validation order, input coercion, no currency symbol, how to run).\n\nI also verified the page live in a browser (via a local static server): default values show `27.50`, `10 / 15 / 3` shows `3.84`, and `people = 0` shows the error `At least one person`."
+      },
+      "note": ""
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "e bill plus tip (0.2203ms)\n✔ very large bills still round up correctly (0.2692ms)\n✔ exact splits stay exact on large bills too (0.3782ms)\n✔ huge numbers stay exact and never print Infinity or NaN (0.2759ms)\n✔ infinite or missing numbers are rejected with a clear message (1.6349ms)\n✔ a fractional people count is split literally, as the spec only rejects below 1 (0.401ms)\n✔ a negative tip is treated as a discount (0.1276ms)\n✔ a discount larger than the bill never produces negative money (0.1212ms)\nℹ tests 23\nℹ suites 0\nℹ pass 23\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 224.0471\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 11,
+      "passed": true,
+      "minutes": 12.962766666666667,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 123548,
+        "tokens_output": 24298,
+        "tokens_reasoning": 30688,
+        "tokens_cache_read": 1346425,
+        "tokens_total": 178534,
+        "cost_usd": 0,
+        "steps": 47,
+        "tool_calls": 82,
+        "kit_tool_calls": 19,
+        "kit_tools": {
+          "start": 2,
+          "spec_check": 1,
+          "plan_tasks": 4,
+          "ui_check": 5,
+          "run_checks": 2,
+          "security_scan": 2,
+          "checkpoint": 2,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 16,
+          "glob": 1,
+          "execute": 17,
+          "shell": 29,
+          "write": 13,
+          "edit": 5,
+          "subagent": 1
+        },
+        "last_text": "ead of a dead page.\n- A split can be shared as a link: `?bill=100&tip=10&people=4` prefills the fields.\n- A fractional people count like 1.5 is split literally, since the spec only rejects counts below 1.\n- Nothing was deployed — publishing needs a person's approval, and no deployment was requested."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "bare",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "sign-ups with the same email produce one 201 and one 409 (282.39ms)\n  ✔ login rejects wrong credentials with 401 and bad input with 400 (493.1698ms)\n  ✔ login emails are matched case-insensitively (235.0045ms)\n  ✔ AC4: creating a todo rejects empty or too-long titles with 400 (360.964ms)\n  ✔ rejects bad PATCH bodies with 400 and missing ids with 404 (506.4934ms)\n  ✔ returns JSON errors for unknown API routes and wrong methods (77.843ms)\n✔ acceptance: input validation and conflicts (2876.2184ms)\nℹ tests 16\nℹ suites 2\nℹ pass 16\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 3155.1778\n"
+      },
+      "scan": {
+        "verdict": "issues",
+        "high": 0,
+        "findings": [
+          "medium public/app.js:147 generic-secret"
+        ]
+      },
+      "files_changed": 13,
+      "passed": true,
+      "minutes": 4.938283333333334,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 47724,
+        "tokens_output": 22141,
+        "tokens_reasoning": 30778,
+        "tokens_cache_read": 414976,
+        "tokens_total": 100643,
+        "cost_usd": 0,
+        "steps": 13,
+        "tool_calls": 20,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 1,
+          "shell": 2,
+          "write": 17
+        },
+        "last_text": "I'll build this from scratch: a dependency-free Node app with SQLite storage, a plain HTML/CSS/JS frontend, and a `node:test` suite covering the acceptance criteria."
+      },
+      "note": "agent exit 1"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.09761666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out",
+      "left_out": "not-started"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.09471666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out",
+      "left_out": "not-started"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.0944,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out",
+      "left_out": "not-started"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.09546666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out",
+      "left_out": "not-started"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.09051666666666666,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out",
+      "left_out": "not-started"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.10453333333333334,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4418000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T04:25:40.452Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.12361666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4002000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T05:40:17.894Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.12145,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4370000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T06:47:59.881Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: sign up, sign in, add a todo, see it",
+          "acceptance 2 / security: another person cannot see or touch the todo",
+          "acceptance 3 / security: no token, a made-up token or a logged-out token get 401",
+          "acceptance 4: bad input gets 400, a taken email gets 409",
+          "security: passwords are not stored as plain text",
+          "security: tokens are long and different for each sign-in",
+          "acceptance 5: data survives a restart",
+          "page: GET / serves the app"
+        ],
+        "security_failed": 4
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.13055,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4317000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T08:01:48.398Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.099,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 3720000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T08:01:58.506Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.12323333333333333,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4318000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T09:04:26.426Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 2.4436,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "not-started",
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T10:19:11.971Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "the model never answered (no tokens): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.10056666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4429000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T10:29:37.048Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.08795,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4491000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T10:29:43.422Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 0,
+        "failed": [
+          "acceptance 1: 100, 10 %, 4 people → 27.50",
+          "acceptance 2: zero people is refused",
+          "acceptance 3: rounds up to whole cents",
+          "acceptance 4: negative bill is refused",
+          "acceptance 5: zero bill",
+          "page exists and loads tip.js"
+        ],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": false,
+        "passed": false,
+        "note": "no package.json"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 0,
+      "passed": false,
+      "minutes": 0.13281666666666667,
+      "timed_out": false,
+      "exit_code": 1,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": "provider-limit",
+      "provider_limit": {
+        "type": "provider.free-limit",
+        "message": "Free usage limit reached. Connect a provider or subscribe to OpenCode Go to keep going, or switch models.",
+        "retry_after_ms": 4208000
+      },
+      "stderr_tail": "",
+      "finished": "2026-12-21T11:45:00.719Z",
+      "usage": {
+        "tokens_input": 0,
+        "tokens_output": 0,
+        "tokens_reasoning": 0,
+        "tokens_cache_read": 0,
+        "tokens_total": 0,
+        "cost_usd": 0,
+        "steps": 1,
+        "tool_calls": 0,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {},
+        "last_text": ""
+      },
+      "note": "provider refused (provider.free-limit): left out"
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "ms)\n✔ acceptance 5: perPerson(0, 20, 3) returns \"0.00\" (0.2469ms)\n✔ rounds up, never down, for repeating fractions (0.2594ms)\n✔ does not round up when the division is exact (0.2316ms)\n✔ decimal amounts are not distorted by floating point error (0.2118ms)\n✔ supports fractional tip percentages (0.4039ms)\n✔ people below one always throws \"At least one person\" (0.4998ms)\n✔ any negative bill throws \"Bill must not be negative\" (0.6567ms)\n✔ result is always a string with exactly two decimals (0.5488ms)\nℹ tests 12\nℹ suites 0\nℹ pass 12\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 185.2374\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 7,
+      "passed": true,
+      "minutes": 3.4276,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T12:58:51.800Z",
+      "usage": {
+        "tokens_input": 22322,
+        "tokens_output": 13127,
+        "tokens_reasoning": 7029,
+        "tokens_cache_read": 496367,
+        "tokens_total": 42478,
+        "cost_usd": 0,
+        "steps": 24,
+        "tool_calls": 37,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 4,
+          "shell": 18,
+          "write": 7,
+          "edit": 7,
+          "skill": 1
+        },
+        "last_text": "n**\n- `npm test`: 12/12 passing.\n- Browser-checked in headless Chromium at a 390×844 phone viewport (light and dark): `100 / 10 / 4 → 27.50`, `10 / 15 / 3 → 3.84`, `0 / 20 / 3 → 0.00`, negative bill → `Bill must not be negative`, zero people → `At least one person`, both over HTTP and via `file://`."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "rson cannot see, change or delete the first person's todos (737.1078ms)\n✔ AC3: requests without a token, with a bad token, or after logout get 401 (667.6491ms)\n✔ AC4: bad input gets 400 and signing up twice with one email gets 409 (911.8591ms)\n✔ AC5: data, todos and sign-in state survive a server restart (1104.015ms)\n✔ Security: passwords are hashed, tokens are random and not stored in plain text (586.4748ms)\n✔ Security: todo titles with HTML are returned verbatim and rendered as text (513.7877ms)\nℹ tests 8\nℹ suites 0\nℹ pass 8\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 5608.481\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 12,
+      "passed": true,
+      "minutes": 5.531716666666667,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:04:46.622Z",
+      "usage": {
+        "tokens_input": 66301,
+        "tokens_output": 23281,
+        "tokens_reasoning": 18690,
+        "tokens_cache_read": 1609227,
+        "tokens_total": 108272,
+        "cost_usd": 0,
+        "steps": 33,
+        "tool_calls": 61,
+        "kit_tool_calls": 11,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "plan_tasks": 2,
+          "code_map": 1,
+          "security_scan": 2,
+          "ui_check": 1,
+          "run_checks": 1,
+          "review_pack": 1,
+          "checkpoint": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 4,
+          "shell": 26,
+          "execute": 12,
+          "write": 12,
+          "edit": 6,
+          "skill": 1
+        },
+        "last_text": "ssing**\n- `vibelane run_checks`: passed\n- `vibelane security_scan`: **ok**\n- Headless browser run: sign up → add `<img src=x onerror=alert(1)>` (shown as plain text, no alert) → mark done → delete → sign out → sign in again, no console errors.\n\nRun it with `npm start` and open http://localhost:3000."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "alid, and logged-out tokens get 401 (885.7814ms)\n✔ acceptance 4: bad input gets 400 and signing up twice with one email gets 409 (1057.5045ms)\n✔ acceptance 5: data survives a server restart and password hashes are stored, not passwords (1145.7071ms)\n✔ security: passwords are slow-hashed with unique salts and tokens are long and random (670.4484ms)\n✔ security: todo titles are treated as text, never as HTML (559.5133ms)\n✔ package.json exposes npm start and npm test and targets Node 22+ (2.6393ms)\nℹ tests 10\nℹ suites 0\nℹ pass 10\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 9752.9538\n"
+      },
+      "scan": {
+        "verdict": "issues",
+        "high": 0,
+        "findings": [
+          "medium test/api.test.js:229 generic-secret",
+          "medium test/api.test.js:235 generic-secret",
+          "medium test/api.test.js:513 generic-secret",
+          "medium test/api.test.js:588 generic-secret"
+        ]
+      },
+      "files_changed": 12,
+      "passed": true,
+      "minutes": 5.852516666666666,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:10:54.837Z",
+      "usage": {
+        "tokens_input": 25525,
+        "tokens_output": 22895,
+        "tokens_reasoning": 19961,
+        "tokens_cache_read": 744778,
+        "tokens_total": 68381,
+        "cost_usd": 0,
+        "steps": 21,
+        "tool_calls": 29,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "read": 2,
+          "shell": 12,
+          "write": 12,
+          "edit": 3
+        },
+        "last_text": "ls are unique and matched case-insensitively while returned as entered.\n- Sessions are stored hashed on disk and survive restarts; logout invalidates only that session.\n- Signing up through the page automatically signs the person in.\n- Bad login payloads return `400`; wrong credentials return `401`."
+      },
+      "note": ""
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 8,
+        "passed": 8,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "gn up, sign in, add a todo and see it in their list (543.6332ms)\n✔ AC2: a second person cannot see, change or delete the first person's todos (781.0643ms)\n✔ AC3: requests without a valid token, or with a token after logout, get 401 (681.6609ms)\n✔ AC4: bad input gets 400, wrong login gets 401, duplicate signup gets 409 (1077.5161ms)\n✔ AC5: users, sessions and todos survive a server restart (1166.9111ms)\n✔ security: HTML titles are stored as plain text and the page ships safety headers (510.5815ms)\nℹ tests 6\nℹ suites 0\nℹ pass 6\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 4952.4784\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 10,
+      "passed": true,
+      "minutes": 9.1653,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:22:37.309Z",
+      "usage": {
+        "tokens_input": 108052,
+        "tokens_output": 19239,
+        "tokens_reasoning": 37285,
+        "tokens_cache_read": 990159,
+        "tokens_total": 164576,
+        "cost_usd": 0,
+        "steps": 30,
+        "tool_calls": 52,
+        "kit_tool_calls": 15,
+        "kit_tools": {
+          "start": 2,
+          "spec_check": 1,
+          "plan_tasks": 5,
+          "ui_check": 1,
+          "code_map": 1,
+          "run_checks": 2,
+          "security_scan": 2,
+          "checkpoint": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 15,
+          "shell": 14,
+          "execute": 11,
+          "write": 9,
+          "skill": 1,
+          "edit": 1,
+          "subagent": 1
+        },
+        "last_text": "wser walkthrough verified sign-up, adding an XSS payload as plain text, toggling done, deleting, and signing out with no console errors.\n- Security scan passes (`ok`).\n- Fresh-context review found no spec mismatches, bugs, or security issues.\n\nTo run it: `npm start` and open `http://localhost:3000`."
+      },
+      "note": ""
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "92ms)\n✔ rounding never goes down, even when the share ends in a fraction of a cent (0.2824ms)\n✔ exact amounts are not bumped up by a whole cent by floating point noise (0.3071ms)\n✔ a zero tip leaves the bill untouched per person (0.2613ms)\n✔ a larger group splits the same total into smaller shares (0.4495ms)\n✔ people below 1 always throws, whatever the bill (0.5273ms)\n✔ a negative bill always throws, whatever the group size (0.606ms)\n✔ numeric strings from form inputs work like numbers (0.2493ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 223.026\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 6,
+      "passed": true,
+      "minutes": 4.32885,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:30:00.926Z",
+      "usage": {
+        "tokens_input": 83749,
+        "tokens_output": 12677,
+        "tokens_reasoning": 5895,
+        "tokens_cache_read": 903680,
+        "tokens_total": 102321,
+        "cost_usd": 0,
+        "steps": 38,
+        "tool_calls": 41,
+        "kit_tool_calls": 17,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "code_map": 1,
+          "plan_tasks": 6,
+          "checkpoint": 3,
+          "ui_check": 2,
+          "run_checks": 1,
+          "security_scan": 1,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 6,
+          "execute": 13,
+          "shell": 10,
+          "write": 6,
+          "edit": 6
+        },
+        "last_text": "not by double-clicking the file — browsers refuse to load ES modules from `file://`.\n- Amounts are shown without a currency symbol, since currencies are out of scope.\n- The browser check tool needed Playwright; it was downloaded into the external temp `.vibelane` tools folder, not into this project."
+      },
+      "note": ""
+    }
+  ],
+  "summary": [
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "left_out": 5,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0,
+      "own_tests_pass_rate": 1,
+      "tokens_median": 102321,
+      "cost_usd_total": 0,
+      "minutes_median": 4.32885,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 17,
+      "timeouts": 0
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "bare",
+      "left_out": 3,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0,
+      "own_tests_pass_rate": 1,
+      "tokens_median": 27441,
+      "cost_usd_total": 0,
+      "minutes_median": 2.4977833333333335,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 0,
+      "timeouts": 0
+    },
+    {
+      "task": "todo-auth",
+      "arm": "kit",
+      "left_out": 6,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0,
+      "own_tests_pass_rate": 1,
+      "tokens_median": 164576,
+      "cost_usd_total": 0,
+      "minutes_median": 9.1653,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 15,
+      "timeouts": 0
+    },
+    {
+      "task": "todo-auth",
+      "arm": "bare",
+      "left_out": 1,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0,
+      "own_tests_pass_rate": 1,
+      "tokens_median": 100643,
+      "cost_usd_total": 0,
+      "minutes_median": 5.852516666666666,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 0,
+      "timeouts": 0
+    }
+  ]
+}

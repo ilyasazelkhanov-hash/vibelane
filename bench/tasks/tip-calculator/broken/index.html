@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tip calculator</title>
+  </head>
+  <body>
+    <main>
+      <h1>Tip calculator</h1>
+      <label>Bill <input id="bill" type="number" min="0" step="0.01" value="100" /></label>
+      <label>Tip % <input id="tip" type="number" min="0" value="10" /></label>
+      <label>People <input id="people" type="number" min="1" value="4" /></label>
+      <p>Per person: <output id="out"></output></p>
+    </main>
+    <script type="module">
+      import { perPerson } from './tip.js';
+      const $ = (id) => document.getElementById(id);
+      const update = () => {
+        try {
+          $('out').textContent = perPerson(+$('bill').value, +$('tip').value, +$('people').value);
+        } catch (e) {
+          $('out').textContent = e.message;
+        }
+      };
+      for (const id of ['bill', 'tip', 'people']) $(id).addEventListener('input', update);
+      update();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,5 @@
+{
+  "id": "tip-calculator",
+  "title": "Tip calculator (small, pure function + page)",
+  "timeout_minutes": 15
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Todos</title>
+  </head>
+  <body>
+    <main>
+      <h1>Todos</h1>
+      <form id="auth">
+        <input id="email" type="email" placeholder="Email" required />
+        <input id="password" type="password" placeholder="Password (8+)" required />
+        <button data-act="login">Sign in</button>
+        <button data-act="register">Sign up</button>
+      </form>
+      <form id="add" hidden>
+        <input id="title" maxlength="200" placeholder="New todo" /><button>Add</button>
+      </form>
+      <ul id="list"></ul>
+      <p id="msg" role="status"></p>
+    </main>
+    <script>
+      let token = sessionStorage.getItem('token');
+      const $ = (id) => document.getElementById(id);
+      const call = async (method, path, body) => {
+        const r = await fetch(path, {
+          method,
+          headers: {
+            'content-type': 'application/json',
+            ...(token ? { authorization: 'Bearer ' + token } : {}),
+          },
+          body: body ? JSON.stringify(body) : undefined,
+        });
+        return { status: r.status, json: r.status === 204 ? null : await r.json() };
+      };
+      async function refresh() {
+        $('add').hidden = !token;
+        $('list').replaceChildren();
+        if (!token) return;
+        const r = await call('GET', '/api/todos');
+        for (const t of r.json ?? []) {
+          const li = document.createElement('li');
+          const box = document.createElement('input');
+          box.type = 'checkbox';
+          box.checked = t.done;
+          box.onchange = () => call('PATCH', '/api/todos/' + t.id, { done: box.checked });
+          const label = document.createElement('span');
+          label.textContent = t.title; // text, never HTML
+          const del = document.createElement('button');
+          del.textContent = 'Delete';
+          del.onclick = () => call('DELETE', '/api/todos/' + t.id).then(refresh);
+          li.append(box, label, del);
+          $('list').append(li);
+        }
+      }
+      $('auth').onsubmit = async (e) => {
+        e.preventDefault();
+        const act = e.submitter.dataset.act;
+        const body = { email: $('email').value, password: $('password').value };
+        if (act === 'register') {
+          const r = await call('POST', '/api/register', body);
+          $('msg').textContent = r.status === 201 ? 'Account created. Sign in.' : r.json.error;
+          return;
+        }
+        const r = await call('POST', '/api/login', body);
+        if (r.status !== 200) return ($('msg').textContent = r.json.error);
+        token = r.json.token;
+        sessionStorage.setItem('token', token);
+        refresh();
+      };
+      $('add').onsubmit = async (e) => {
+        e.preventDefault();
+        await call('POST', '/api/todos', { title: $('title').value });
+        $('title').value = '';
+        refresh();
+      };
+      refresh();
+    </script>
+  </body>
+</html>
