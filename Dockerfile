@@ -14,7 +14,7 @@ RUN npm ci --ignore-scripts --no-audit --no-fund
 COPY packages/server packages/server
 COPY registry registry
 COPY skills skills
-RUN npm run build -w packages/server && npm pack -w packages/server --pack-destination /pkg
+RUN npm run build -w packages/server && mkdir -p /pkg && npm pack -w packages/server --pack-destination /pkg
 
 # ---- runtime ----
 FROM node:22-bookworm-slim
