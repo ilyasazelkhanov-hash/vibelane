@@ -52,7 +52,7 @@ jobs:
       - run: npm run build
       - run: npm run validate
       - name: Pack the npm package
-        run: npm pack -w packages/server --pack-destination build
+        run: mkdir -p build && npm pack -w packages/server --pack-destination build
       - name: 'Smoke: install the package and start it'
         run: |
           npm install -g "build/vibelane-${{ steps.version.outputs.version }}.tgz"
