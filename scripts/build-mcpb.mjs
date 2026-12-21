@@ -10,16 +10,15 @@ const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '..');
 const out = join(root, 'build');
 const stage = join(out, 'mcpb');
 const MCPB = '@anthropic-ai/mcpb@2.1.2';
-// npm and npx through node itself: no shell, so paths with spaces are safe on Windows too.
-const npmCli = (name) => {
-  const fromEnv = process.env.npm_execpath;
-  const dir = fromEnv
-    ? dirname(fromEnv)
-    : join(dirname(process.execPath), 'node_modules', 'npm', 'bin');
-  return join(dir, `${name}-cli.js`);
-};
+// No shell anywhere. On Windows npm and npx are .cmd files, so run their JS entry with node instead
+// (it sits next to node.exe); elsewhere they are plain executables.
+const win = process.platform === 'win32';
+const npmCli = (name) =>
+  join(dirname(process.execPath), 'node_modules', 'npm', 'bin', `${name}-cli.js`);
 const run = (cmd, args, cwd = root) =>
-  execFileSync(process.execPath, [npmCli(cmd), ...args], { cwd, stdio: 'inherit' });
+  win
+    ? execFileSync(process.execPath, [npmCli(cmd), ...args], { cwd, stdio: 'inherit' })
+    : execFileSync(cmd, args, { cwd, stdio: 'inherit' });
 
 const { version } = JSON.parse(readFileSync(join(root, 'packages/server/package.json'), 'utf8'));
 rmSync(stage, { recursive: true, force: true });
