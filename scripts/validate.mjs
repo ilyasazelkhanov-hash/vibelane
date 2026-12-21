@@ -89,6 +89,38 @@ function checkPluginName(name, where, errors) {
   }
 }
 
+/** registry/integrations.json: schema, unique ids, evidence for "tested", every profile in FREE-SERVICES.md. */
+export function checkRegistry(root, ajv, errors) {
+  const rel = 'registry/integrations.json';
+  const file = join(root, rel);
+  if (!existsSync(file)) return errors.push(`${rel}: file is missing`);
+  let data;
+  try {
+    data = JSON.parse(readFileSync(file, 'utf8'));
+  } catch (e) {
+    return errors.push(`${rel}: invalid JSON (${e.message})`);
+  }
+  const validate = ajv.compile(loadSchema('registry.schema.json'));
+  if (!validate(data)) {
+    for (const err of validate.errors)
+      errors.push(`${rel}: ${err.instancePath || '/'} ${err.message}`);
+    return;
+  }
+  const seen = new Set();
+  const free = existsSync(join(root, 'docs', 'FREE-SERVICES.md'))
+    ? readFileSync(join(root, 'docs', 'FREE-SERVICES.md'), 'utf8')
+    : null;
+  if (free === null) errors.push('docs/FREE-SERVICES.md: file is missing');
+  for (const p of data.profiles) {
+    if (seen.has(p.id)) errors.push(`${rel}: duplicate profile id ${p.id}`);
+    seen.add(p.id);
+    if (p.status === 'tested' && !['local-smoke', 'project-tested'].includes(p.verified_scope))
+      errors.push(`${rel}: ${p.id} is "tested" but verified_scope is ${p.verified_scope}`);
+    if (free !== null && !free.includes(`\`${p.id}\``))
+      errors.push(`docs/FREE-SERVICES.md: profile \`${p.id}\` is not described`);
+  }
+}
+
 export function validateRepo(root) {
   const errors = [];
   const warnings = [];
@@ -121,6 +153,8 @@ export function validateRepo(root) {
       }
     }
   }
+
+  checkRegistry(root, ajv, errors);
 
   for (const key of ['claude', 'portable', 'codex', 'antigravity']) {
     if (json[key]) checkPluginName(json[key].name, MANIFESTS[key], errors);
