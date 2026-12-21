@@ -14,9 +14,12 @@ const EXPECTED = [
   'docs_lookup',
   'code_map',
   'run_checks',
+  'ui_check',
   'security_scan',
   'review_pack',
   'checkpoint',
+  'deploy_preview',
+  'cost_report',
 ];
 const MAX_TOOLS = 12;
 const TOKEN_BUDGET = 2000; // what the model sees: names, descriptions, input schemas, instructions
