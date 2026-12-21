@@ -7,33 +7,113 @@ import { git, isGitRepo } from '../git.js';
 import { pick } from '../i18n.js';
 import { safeFetch, type Fetcher } from '../net.js';
 import { isDirectory, resolveInside } from '../paths.js';
+import { scanBundles } from '../scan/bundle.js';
+import { builtinCodeScan, semgrepScan } from '../scan/code.js';
+import {
+  describeTable,
+  isAdminKey,
+  probeTables,
+  publicSupabaseConfig,
+  rlsFromMigrations,
+} from '../scan/rls.js';
+import { record } from '../journal.js';
 import { scanTree } from '../secrets.js';
 import { defineTool } from '../tool.js';
 
-const finding = z.object({
-  file: z.string(),
-  line: z.number(),
-  rule: z.string(),
-  severity: z.enum(['high', 'medium', 'low']),
-  preview: z.string(),
-  can_reach_git: z.boolean(),
-});
+type Severity = 'high' | 'medium' | 'low';
+interface Finding {
+  file: string;
+  line: number;
+  rule: string;
+  severity: Severity;
+  preview: string;
+  can_reach_git: boolean;
+}
+interface CodeFinding {
+  file: string;
+  line: number;
+  rule: string;
+  severity: Severity;
+  fix: string;
+}
+interface Deps {
+  status: 'ok' | 'issues' | 'skipped' | 'error';
+  source: string;
+  counts: Record<string, number>;
+  items: string[];
+  note?: string;
+}
 
+/** The full result, used inside the server (deploy gate, CLI). The tool returns a compact form. */
+export interface ScanOutput {
+  verdict: 'ok' | 'issues' | 'blocked';
+  secrets?: { files_scanned: number; findings: Finding[] };
+  bundle?: { dirs: string[]; findings: Finding[] };
+  code?: { engine: string; findings: CodeFinding[] };
+  rls?: { status: 'ok' | 'issues' | 'skipped'; source: string; tables: string[] };
+  dependencies?: Deps;
+  next_step: string;
+}
+
+// Each part as a status and short lines, which keeps the schema small for the agent's context.
+const section = z.object({
+  status: z.enum(['ok', 'issues', 'skipped', 'error']),
+  items: z.array(z.string()),
+  note: z.string().optional(),
+});
+export const SCAN_SECTIONS = ['secrets', 'bundle', 'code', 'rls', 'dependencies'] as const;
 const output = z.object({
   verdict: z.enum(['ok', 'issues', 'blocked']),
-  secrets: z.object({ files_scanned: z.number(), findings: z.array(finding) }).optional(),
-  dependencies: z
-    .object({
-      status: z.enum(['ok', 'issues', 'skipped', 'error']),
-      source: z.string(),
-      counts: z.record(z.string(), z.number()),
-      items: z.array(z.string()).describe('package (severity): problem'),
-      note: z.string().optional(),
-    })
-    .optional(),
+  parts: z.partialRecord(z.enum(SCAN_SECTIONS), section),
   next_step: z.string(),
 });
-type Deps = NonNullable<z.infer<typeof output>['dependencies']>;
+type Section = z.infer<typeof section>;
+
+const status = (items: { severity: Severity }[]): Section['status'] =>
+  items.some((i) => i.severity !== 'low') ? 'issues' : 'ok';
+
+/** Lines like "high src/app.js:12 aws-access-key AKIA…AB" or "medium src/x.js:3 unsafe-html: fix". */
+export function compactScan(o: ScanOutput): z.infer<typeof output> {
+  const where = (f: { severity: string; file: string; line: number; rule: string }) =>
+    `${f.severity} ${f.file}:${f.line} ${f.rule}`;
+  const parts: Partial<Record<(typeof SCAN_SECTIONS)[number], Section>> = {
+    secrets: o.secrets && {
+      status: status(o.secrets.findings),
+      items: o.secrets.findings.map(
+        (f) => `${where(f)} ${f.preview}${f.can_reach_git ? '' : ' (git-ignored)'}`,
+      ),
+      note: `${o.secrets.files_scanned} files`,
+    },
+    bundle: o.bundle && {
+      status: o.bundle.dirs.length ? status(o.bundle.findings) : 'skipped',
+      items: o.bundle.findings.map((f) => `${where(f)} ${f.preview}`),
+      note: o.bundle.dirs.join(', ') || undefined,
+    },
+    code: o.code && {
+      status: status(o.code.findings),
+      items: o.code.findings.map((f) => `${where(f)}: ${f.fix}`),
+      note: o.code.engine,
+    },
+    rls: o.rls && { status: o.rls.status, items: o.rls.tables, note: o.rls.source },
+    dependencies: o.dependencies && {
+      status: o.dependencies.status,
+      items: o.dependencies.items,
+      note:
+        [
+          o.dependencies.source,
+          Object.entries(o.dependencies.counts)
+            .filter(([, n]) => n)
+            .map(([k, n]) => `${k} ${n}`)
+            .join(', '),
+          o.dependencies.note,
+        ]
+          .filter(Boolean)
+          .join('; ') || undefined,
+    },
+  };
+  for (const k of SCAN_SECTIONS) if (!parts[k]) delete parts[k];
+  return { verdict: o.verdict, parts, next_step: o.next_step };
+}
 
 async function gitReach(root: string, files: string[]): Promise<Map<string, boolean>> {
   const reach = new Map(files.map((f) => [f, true]));
@@ -177,18 +257,222 @@ async function scanDependencies(dir: string, fetcher: Fetcher): Promise<Deps> {
   };
 }
 
+export type ScanPart = 'secrets' | 'bundle' | 'code' | 'rls' | 'dependencies';
+export const SCAN_PARTS: ScanPart[] = ['secrets', 'bundle', 'code', 'rls', 'dependencies'];
+
+export interface ScanOptions {
+  parts?: ScanPart[];
+  /** Read-only request to the project's Supabase with its public key. Needs the person's consent. */
+  rlsProbe?: boolean;
+  fetcher?: Fetcher;
+}
+
+/** The whole scan; used by security_scan, the deploy gate and the CLI. */
+export async function scanProject(
+  root: string,
+  dir: string,
+  o: ScanOptions = {},
+): Promise<ScanOutput> {
+  const parts = o.parts ?? SCAN_PARTS;
+  const fetcher = o.fetcher ?? safeFetch;
+  const steps: string[] = [];
+  const out: ScanOutput = { verdict: 'ok', next_step: '' };
+  let blocked = false;
+  let issues = false;
+
+  if (parts.includes('secrets')) {
+    const r = scanTree(root, dir);
+    const reach = await gitReach(root, [...new Set(r.findings.map((f) => f.file))]);
+    out.secrets = {
+      files_scanned: r.files,
+      findings: r.findings.slice(0, 50).map(({ title: _t, ...f }) => {
+        void _t;
+        const canReach = reach.get(f.file) ?? true;
+        return { ...f, severity: canReach ? f.severity : 'low', can_reach_git: canReach };
+      }),
+    };
+    const bad = out.secrets.findings.filter((f) => f.severity !== 'low');
+    if (bad.some((f) => f.severity === 'high')) blocked = true;
+    if (bad.length) {
+      issues = true;
+      steps.push(
+        pick(
+          'Уберите секреты из кода: перенесите в .env (он должен быть в .gitignore) и читайте через переменные окружения. Если секрет уже попал в git или в интернет — отзовите его у сервиса и выпустите новый.',
+          'Move secrets out of the code into .env (it must be in .gitignore) and read them from environment variables. If a secret already reached git or the internet, revoke it at the service and issue a new one.',
+        ),
+      );
+    }
+  }
+
+  if (parts.includes('bundle')) {
+    const b = scanBundles(root, dir);
+    out.bundle = {
+      dirs: b.dirs,
+      findings: b.findings.slice(0, 30).map(({ title: _t, ...f }) => {
+        void _t;
+        return { ...f, can_reach_git: false };
+      }),
+    };
+    if (out.bundle.findings.some((f) => f.severity === 'high')) {
+      blocked = true;
+      steps.push(
+        pick(
+          'В собранных файлах (их скачивает браузер) есть секрет. Уберите его из кода приложения, пересоберите и замените ключ у сервиса.',
+          'A secret is inside the built files (the browser downloads them). Remove it from the app code, rebuild, and replace the key at the service.',
+        ),
+      );
+    }
+  }
+
+  if (parts.includes('code')) {
+    const semgrep = await semgrepScan(root, dir);
+    const findings = [...builtinCodeScan(root, dir), ...(semgrep ?? [])];
+    out.code = {
+      engine: semgrep ? 'builtin + semgrep' : 'builtin',
+      findings: findings.slice(0, 40),
+    };
+    if (findings.some((f) => f.severity === 'high')) blocked = true;
+    if (findings.some((f) => f.severity !== 'low')) {
+      issues = true;
+      steps.push(
+        pick(
+          'Исправьте находки в коде (поле fix у каждой), затем запустите run_checks.',
+          'Fix the code findings (see fix on each), then run run_checks.',
+        ),
+      );
+    }
+  }
+
+  if (parts.includes('rls')) {
+    const tables = rlsFromMigrations(dir);
+    if (!tables) {
+      out.rls = { status: 'skipped', source: 'none', tables: [] };
+    } else {
+      const lines = tables.map(describeTable);
+      let status: 'ok' | 'issues' = tables.some((t) => !t.rls) ? 'issues' : 'ok';
+      let source = 'migrations';
+      if (o.rlsProbe) {
+        const cfg = publicSupabaseConfig(dir);
+        if (!cfg.url || !cfg.key || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(cfg.url)) {
+          lines.push(
+            pick(
+              'Проба не выполнена: не найдены SUPABASE_URL (вида https://<проект>.supabase.co) и публичный ключ.',
+              'Probe skipped: SUPABASE_URL (https://<project>.supabase.co) and the public key were not found.',
+            ),
+          );
+        } else if (isAdminKey(cfg.key)) {
+          lines.push(
+            pick(
+              'Проба не выполнена: в переменной публичного ключа лежит секретный ключ. Замените его на публичный.',
+              'Probe skipped: the public key variable holds a secret key. Replace it with the publishable key.',
+            ),
+          );
+          status = 'issues';
+          blocked = true;
+        } else {
+          source = 'migrations + probe';
+          for (const p of await probeTables(
+            cfg.url,
+            cfg.key,
+            tables.map((t) => t.table),
+            fetcher,
+          )) {
+            if (p.result === 'readable') {
+              status = 'issues';
+              blocked = true;
+            }
+            lines.push(
+              `${p.table}: ${
+                {
+                  readable: pick(
+                    'ПРОБА: данные видны без входа',
+                    'PROBE: rows are visible without sign-in',
+                  ),
+                  no_rows: pick(
+                    'проба: без входа строк не видно',
+                    'probe: no rows visible without sign-in',
+                  ),
+                  protected: pick('проба: доступ закрыт', 'probe: access denied'),
+                  missing: pick('проба: таблицы нет в API', 'probe: table not in the API'),
+                  error: pick('проба: ошибка запроса', 'probe: request failed'),
+                }[p.result]
+              }`,
+            );
+          }
+        }
+      }
+      out.rls = { status, source, tables: lines };
+      if (status === 'issues') {
+        blocked = true;
+        steps.push(
+          pick(
+            'Включите RLS для каждой таблицы (alter table <имя> enable row level security;) и добавьте правила, чтобы человек видел только свои строки: using ((select auth.uid()) = user_id).',
+            'Turn on RLS for every table (alter table <name> enable row level security;) and add policies so people see only their own rows: using ((select auth.uid()) = user_id).',
+          ),
+        );
+      }
+    }
+  }
+
+  if (parts.includes('dependencies')) {
+    out.dependencies = await scanDependencies(dir, fetcher);
+    if ((out.dependencies.counts.critical ?? 0) + (out.dependencies.counts.high ?? 0))
+      blocked = true;
+    if (out.dependencies.status === 'issues') {
+      issues = true;
+      steps.push(
+        pick(
+          'Обновите уязвимые пакеты (для npm: npm audit fix), затем запустите run_checks.',
+          'Update the vulnerable packages (for npm: npm audit fix), then run run_checks.',
+        ),
+      );
+    }
+  }
+
+  out.verdict = blocked ? 'blocked' : issues ? 'issues' : 'ok';
+  if (!steps.length)
+    steps.push(
+      pick(
+        'Проблем не найдено. Можно двигаться к публикации.',
+        'No problems found. You can move on to publishing.',
+      ),
+    );
+  out.next_step = steps.join(' ');
+  return out;
+}
+
+export type CompactScan = z.infer<typeof output>;
+
+export function summarizeScan(o: CompactScan): string {
+  const names: Record<(typeof SCAN_SECTIONS)[number], string> = {
+    secrets: pick('секреты', 'secrets'),
+    bundle: pick('сборка', 'bundle'),
+    code: pick('код', 'code'),
+    rls: 'RLS',
+    dependencies: pick('зависимости', 'dependencies'),
+  };
+  const parts = SCAN_SECTIONS.filter((k) => o.parts[k]).map(
+    (k) => `${names[k]}: ${o.parts[k]!.status}`,
+  );
+  return `${o.verdict.toUpperCase()}. ${parts.join('; ')}. ${o.next_step}`;
+}
+
 export function makeSecurityScanTool(fetcher: Fetcher = safeFetch) {
   return defineTool({
     name: 'security_scan',
     title: 'Security scan',
     description:
-      'Find leaked secrets (keys, tokens, passwords) and vulnerable dependencies. Never shows secret values. Run before publishing.',
+      'Find leaked secrets (code and built files), risky code, tables without row-level security, and vulnerable dependencies. Run before publishing.',
     input: z.object({
       path: z.string().optional().describe('Folder inside the project, default "."'),
       scan: z
-        .array(z.enum(['secrets', 'dependencies']))
+        .array(z.enum(SCAN_PARTS as [ScanPart, ...ScanPart[]]))
         .optional()
-        .describe('Default: both'),
+        .describe('Default: all'),
+      rls_probe: z
+        .boolean()
+        .optional()
+        .describe('Ask the person first: read-only request to their Supabase with its public key'),
     }),
     output,
     readOnly: true,
@@ -199,68 +483,15 @@ export function makeSecurityScanTool(fetcher: Fetcher = safeFetch) {
         throw VibeError.of('path_not_found', 'pathMissing', 'pathMissingFix', {
           path: args.path ?? '.',
         });
-      const scan = args.scan ?? ['secrets', 'dependencies'];
-      let secrets: z.infer<typeof output>['secrets'];
-      if (scan.includes('secrets')) {
-        const r = scanTree(root, dir);
-        const reach = await gitReach(root, [...new Set(r.findings.map((f) => f.file))]);
-        secrets = {
-          files_scanned: r.files,
-          findings: r.findings.slice(0, 50).map((f) => {
-            const canReach = reach.get(f.file) ?? true;
-            const { title: _title, ...rest } = f;
-            void _title;
-            return { ...rest, severity: canReach ? f.severity : 'low', can_reach_git: canReach };
-          }),
-        };
-      }
-      const dependencies = scan.includes('dependencies')
-        ? await scanDependencies(dir, fetcher)
-        : undefined;
-
-      const badSecrets = secrets?.findings.filter((f) => f.severity !== 'low') ?? [];
-      const highSecrets = badSecrets.filter((f) => f.severity === 'high');
-      const badDeps = (dependencies?.counts.critical ?? 0) + (dependencies?.counts.high ?? 0);
-      const verdict: z.infer<typeof output>['verdict'] =
-        highSecrets.length || badDeps
-          ? 'blocked'
-          : badSecrets.length || dependencies?.status === 'issues'
-            ? 'issues'
-            : 'ok';
-      const steps: string[] = [];
-      if (badSecrets.length) {
-        steps.push(
-          pick(
-            'Уберите секреты из кода: перенесите в файл .env (он должен быть в .gitignore) и читайте через переменные окружения. Если секрет уже попал в git или в интернет — отзовите его у сервиса и выпустите новый.',
-            'Move secrets out of the code into a .env file (it must be in .gitignore) and read them from environment variables. If a secret already reached git or the internet, revoke it at the service and issue a new one.',
-          ),
-        );
-      }
-      if (dependencies?.status === 'issues') {
-        steps.push(
-          pick(
-            'Обновите уязвимые пакеты (для npm: npm audit fix), затем запустите run_checks.',
-            'Update the vulnerable packages (for npm: npm audit fix), then run run_checks.',
-          ),
-        );
-      }
-      if (!steps.length)
-        steps.push(
-          pick(
-            'Проблем не найдено. Можно двигаться к публикации.',
-            'No problems found. You can move on to publishing.',
-          ),
-        );
-      return { verdict, secrets, dependencies, next_step: steps.join(' ') };
+      const started = Date.now();
+      const out = await scanProject(root, dir, {
+        parts: args.scan,
+        rlsProbe: args.rls_probe,
+        fetcher,
+      });
+      record(root, { kind: 'scan', status: out.verdict, duration_ms: Date.now() - started });
+      return compactScan(out);
     },
-    summarize(o) {
-      const s = o.secrets
-        ? `${o.secrets.findings.length} ${pick('находок секретов', 'secret finding(s)')}`
-        : '';
-      const d = o.dependencies
-        ? `${pick('зависимости', 'dependencies')}: ${o.dependencies.status}`
-        : '';
-      return `${o.verdict.toUpperCase()}. ${[s, d].filter(Boolean).join('; ')}. ${o.next_step}`;
-    },
+    summarize: summarizeScan,
   });
 }
