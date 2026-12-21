@@ -89,6 +89,14 @@ export const MESSAGES = {
     ru: 'Уточните имя пакета npm или укажите репозиторий GitHub в виде owner/repo.',
     en: 'Use the exact npm package name, or a GitHub repository as owner/repo.',
   },
+  offline: {
+    ru: 'Включён режим без интернета (VIBELANE_OFFLINE): внешние службы не вызываются.',
+    en: 'Offline mode is on (VIBELANE_OFFLINE): external services are not called.',
+  },
+  offlineFix: {
+    ru: 'Работают локальные проверки. Чтобы снова пользоваться сетью, уберите переменную VIBELANE_OFFLINE.',
+    en: 'Local checks still work. To use the network again, remove the VIBELANE_OFFLINE variable.',
+  },
   badUrl: {
     ru: 'Адрес «{url}» нельзя открыть: разрешены только публичные https-адреса.',
     en: 'The address "{url}" cannot be opened: only public https addresses are allowed.',

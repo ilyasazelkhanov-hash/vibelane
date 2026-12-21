@@ -78,54 +78,59 @@ export type Client = (typeof CLIENTS)[number];
 export interface ServerEntry {
   version: string;
   url?: string;
+  /** Extra arguments for the local server, e.g. --profiles=compat. */
+  extraArgs?: string[];
 }
 
-const local = (version: string) => ({ command: 'npx', args: ['-y', `vibelane@${version}`] });
+const local = (version: string, extra: string[] = []) => ({
+  command: 'npx',
+  args: ['-y', `vibelane@${version}`, ...extra],
+});
 
-/** The config text each client needs, and the file it belongs in (when known and confirmed). */
+export type ServerSpec = { url: string } | { command: string; args: string[] };
+
+/** The config text one client needs for one named server (vibelane or a provider's own server). */
+export function serverConfig(
+  client: Client,
+  name: string,
+  spec: ServerSpec,
+): { format: 'json' | 'toml' | 'command'; text: string; entry: unknown } {
+  const url = 'url' in spec ? spec.url : undefined;
+  const cmd = 'url' in spec ? undefined : { command: spec.command, args: spec.args };
+  if (client === 'codex') {
+    const toml = url
+      ? `[mcp_servers.${name}]\nurl = ${JSON.stringify(url)}\n`
+      : `[mcp_servers.${name}]\ncommand = ${JSON.stringify(cmd!.command)}\nargs = [${cmd!.args.map((a) => JSON.stringify(a)).join(', ')}]\n`;
+    return { format: 'toml', entry: null, text: toml };
+  }
+  if (client === 'vscode') {
+    const entry = url ? { name, type: 'http', url } : { name, type: 'stdio', ...cmd };
+    return { format: 'command', entry, text: `code --add-mcp '${JSON.stringify(entry)}'` };
+  }
+  const entry = url
+    ? client === 'claude'
+      ? { type: 'http', url }
+      : client === 'antigravity'
+        ? { serverUrl: url }
+        : { url }
+    : cmd;
+  return {
+    format: 'json',
+    entry,
+    text: JSON.stringify({ mcpServers: { [name]: entry } }, null, 2),
+  };
+}
+
+/** The config text each client needs for vibelane itself. */
 export function clientConfig(
   client: Client,
   e: ServerEntry,
 ): { format: 'json' | 'toml' | 'command'; text: string; entry: unknown } {
-  if (client === 'claude') {
-    const entry = e.url ? { type: 'http', url: e.url } : local(e.version);
-    return {
-      format: 'json',
-      entry,
-      text: JSON.stringify({ mcpServers: { vibelane: entry } }, null, 2),
-    };
-  }
-  if (client === 'antigravity') {
-    const entry = e.url ? { serverUrl: e.url } : local(e.version);
-    return {
-      format: 'json',
-      entry,
-      text: JSON.stringify({ mcpServers: { vibelane: entry } }, null, 2),
-    };
-  }
-  if (client === 'cursor') {
-    const entry = e.url ? { url: e.url } : local(e.version);
-    return {
-      format: 'json',
-      entry,
-      text: JSON.stringify({ mcpServers: { vibelane: entry } }, null, 2),
-    };
-  }
-  if (client === 'vscode') {
-    const entry = e.url
-      ? { name: 'vibelane', type: 'http', url: e.url }
-      : { name: 'vibelane', type: 'stdio', ...local(e.version) };
-    return { format: 'command', entry, text: `code --add-mcp '${JSON.stringify(entry)}'` };
-  }
-  // codex
-  const toml = e.url
-    ? `[mcp_servers.vibelane]\nurl = ${JSON.stringify(e.url)}\n`
-    : `[mcp_servers.vibelane]\ncommand = "npx"\nargs = ["-y", ${JSON.stringify(`vibelane@${e.version}`)}]\n`;
-  return { format: 'toml', entry: null, text: toml };
+  return serverConfig(client, 'vibelane', e.url ? { url: e.url } : local(e.version, e.extraArgs));
 }
 
-/** Replaces (or appends) the [mcp_servers.vibelane] table, including its sub-tables, in a TOML text. */
-export function mergeToml(existing: string, block: string): string {
+/** Replaces (or appends) the [mcp_servers.<name>] table, including its sub-tables, in a TOML text. */
+export function mergeToml(existing: string, block: string, server = 'vibelane'): string {
   const lines = existing.replace(/\r\n/g, '\n').split('\n');
   const out: string[] = [];
   let skipping = false;
@@ -134,7 +139,7 @@ export function mergeToml(existing: string, block: string): string {
     const header = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(#.*)?$/.exec(line);
     if (header) {
       const name = header[1]!.replace(/\s/g, '');
-      const ours = name === 'mcp_servers.vibelane' || name.startsWith('mcp_servers.vibelane.');
+      const ours = name === `mcp_servers.${server}` || name.startsWith(`mcp_servers.${server}.`);
       if (ours && !replaced) {
         out.push(...block.trimEnd().split('\n'));
         replaced = true;

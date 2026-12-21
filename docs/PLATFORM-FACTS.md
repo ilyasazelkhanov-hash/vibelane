@@ -172,3 +172,27 @@
 | `npx playwright install chromium`; браузеры в `%USERPROFILE%\AppData\Local\ms-playwright` (Windows) или `~/.cache/ms-playwright`; несколько сотен МБ; `PLAYWRIGHT_BROWSERS_PATH` | ✅ | [browsers](https://playwright.dev/docs/browsers) | `ui_check` скачивает только после согласия (`install: true`) в `~/.vibelane/tools` |
 | npm `playwright` 1.66.1 (Apache-2.0) требует Chromium ревизии 1260; 1.65.2 — ревизии 1255 | ✅ | registry; `browsers.json` в пакете (проверено вживую) | Закреплена 1.66.1; живой прогон сделан на 1.65.2 с уже скачанным браузером |
 | axe-core 4.14.1, MPL-2.0; подключение `axe.min.js` и вызов `axe.run()` | ✅ | [README](https://github.com/dequelabs/axe-core), registry | Подключаем файл без изменений, по требованию (решение владельца 20.12.2026) |
+
+## Профили интеграций и бесплатные службы (этап 4, проверено 21.12.2026)
+
+Цифры бесплатных тарифов собраны в [FREE-SERVICES.md](FREE-SERVICES.md). Здесь только факты, от которых зависит код `connect --profile`.
+
+| Факт | Статус | Источник | Что это значит для нас |
+|---|---|---|---|
+| Supabase MCP: `https://mcp.supabase.com/mcp`, OAuth (dynamic client registration); `?read_only=true`, `?project_ref=<id>`, `?features=` | ✅ | [supabase mcp](https://supabase.com/docs/guides/getting-started/mcp) | Профиль `supabase` всегда пишет `read_only=true`; `--project` → `project_ref` |
+| Supabase CLI даёт локальный MCP `http://localhost:54321/mcp` | ✅ | там же | Указан как резерв |
+| Neon MCP: `https://mcp.neon.tech/mcp` (streamable HTTP), OAuth или `Authorization: Bearer`; `?readonly=true` (без подчёркивания), `?projectId=`; SSE-адреса отвечают 410, локальный пакет устарел | ✅ | [neon mcp](https://neon.com/docs/ai/neon-mcp-server) | Профиль `neon` пишет `readonly=true` |
+| Sentry MCP: `https://mcp.sentry.dev/mcp`, сужение `/mcp/{org}/{project}`; «All connections use OAuth» | ✅ | [mcp.sentry.dev](https://mcp.sentry.dev/) | `--project org/project` добавляется к пути |
+| Режим «только чтение» у Sentry MCP | ❓ | в документации нет | Профиль помечен `read-write`, человек предупреждён |
+| PostHog MCP: `https://mcp.posthog.com/mcp`, OAuth; только чтение — `?readonly=true` или заголовок `x-posthog-read-only`; регион по аккаунту | ✅ | [posthog mcp](https://posthog.com/docs/model-context-protocol) | Профиль `posthog` пишет `readonly=true` |
+| Stripe MCP: `https://mcp.stripe.com`, OAuth с выбором аккаунтов или песочниц; с 11.01.2027 не принимает полные секретные ключи | ✅ | [stripe mcp](https://docs.stripe.com/mcp) | Профиль просит выбрать только песочницу; ключ не пишем |
+| Режим «только чтение» у Stripe MCP | ❓ | в документации нет | Защита — только песочница |
+| shadcn MCP: `npx shadcn@latest mcp`, для открытого реестра настройка не нужна | ✅ | [shadcn mcp](https://ui.shadcn.com/docs/mcp) | Профиль `shadcn` — локальная команда |
+| Cloudflare: серверы `https://<имя>.mcp.cloudflare.com/mcp`, документация — `https://docs.mcp.cloudflare.com/mcp` | ✅ | [cloudflare mcp servers](https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/) | Профиль `cloudflare-docs` со статусом `candidate` |
+| Нужен ли вход для сервера документации Cloudflare | ❓ | не сказано | `auth: unknown` |
+| Лицензии всех этих серверов | ❓ | на страницах не указаны | Не встраиваем, только пишем адрес |
+| Claude Code: вход в удалённый сервер — `/mcp`, далее в браузере; `claude mcp login <имя>` | ✅ | [claude code mcp](https://code.claude.com/docs/en/mcp) | Подсказка после профиля |
+| Codex: `codex mcp login <имя>` (OAuth, CIMD, DCR); ключ — через `bearer_token_env_var` | ✅ | [codex mcp](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) (бывший developers.openai.com/codex/mcp) | Подсказка после профиля |
+| Antigravity: OAuth 2.0 с PKCE для `serverUrl` автоматически; кнопка Authenticate в MCP Servers | ✅ | [antigravity mcp](https://antigravity.google/docs/mcp.md) | Подсказка после профиля |
+| Вход OAuth в Cursor и VS Code | ❓ | не проверялось | Подсказка помечена «не проверено» |
+| Vercel Hobby: «only use … for your personal or non-commercial use» | ✅ | [Vercel Terms §4](https://vercel.com/legal/terms) | Vercel не используем для публикации |

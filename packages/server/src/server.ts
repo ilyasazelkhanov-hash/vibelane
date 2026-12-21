@@ -12,7 +12,9 @@ import { makeDocsLookupTool } from './tools/docs_lookup.js';
 import { runChecksTool } from './tools/run_checks.js';
 import { makeSecurityScanTool } from './tools/security_scan.js';
 import { startTool } from './tools/start.js';
+import { skillGetTool, skillsListTool } from './tools/skills.js';
 import { uiCheckTool } from './tools/ui_check.js';
+import { enabledProfiles } from './profiles.js';
 import { VERSION } from './version.js';
 
 export const INSTRUCTIONS =
@@ -24,6 +26,13 @@ export const INSTRUCTIONS =
 export interface ServerOptions {
   root?: string;
   tools?: AnyToolDef[];
+  /** Profiles that add tools, e.g. ['compat']; default: --profiles=... or VIBELANE_PROFILES. */
+  profiles?: string[];
+}
+
+/** Extra tools a profile adds after the default twelve (the default list never grows). */
+export function profileTools(profiles: string[]): AnyToolDef[] {
+  return profiles.includes('compat') ? [skillsListTool, skillGetTool] : [];
 }
 
 /** The tools in their fixed order: tools/list is always returned in this order. */
@@ -56,6 +65,10 @@ export function createServer(opts: ServerOptions = {}): McpServer {
     },
   );
   const root = opts.root ?? projectRoot();
-  for (const tool of opts.tools ?? defaultTools()) register(server, tool, () => ({ root }));
+  const tools = opts.tools ?? [
+    ...defaultTools(),
+    ...profileTools(opts.profiles ?? enabledProfiles()),
+  ];
+  for (const tool of tools) register(server, tool, () => ({ root }));
   return server;
 }

@@ -7,6 +7,7 @@ import { VibeError } from '../errors.js';
 import { updateState } from '../hooks/state.js';
 import { pick } from '../i18n.js';
 import { JobStore } from '../jobs.js';
+import { assertOnline } from '../net.js';
 import { record } from '../journal.js';
 import { isDirectory, resolveInside, toPosix } from '../paths.js';
 import { CHECK_NAMES, readPackageJson } from '../project.js';
@@ -188,6 +189,7 @@ export function makeDeployPreviewTool(targets: Record<string, Target> = TARGETS)
           throw VibeError.of('unknown_job', 'unknownJob', 'unknownJobFix', { id: args.job_id });
         return settle(job);
       }
+      assertOnline();
       const target = targets[args.target];
       if (!target)
         throw new VibeError(

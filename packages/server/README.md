@@ -37,6 +37,8 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 | `npx vibelane setup [--yes] [--platform claude,codex,antigravity]` | Shows the plan, asks, then adds: a vibelane section in AGENTS.md, agent hooks for the three platforms, git `pre-commit` (secret scan) and `pre-push` (lint, type check) hooks in pure Node, `.env` in `.gitignore`, and a CI workflow. Never replaces a hook it did not write. |
 | `npx vibelane doctor` | Plain-language check of Node, git, `.env` safety, checks, guard rails and agent connection; each problem comes with what to do. |
 | `npx vibelane connect <claude\|codex\|antigravity\|cursor\|vscode\|all>` | Prints the config. `--write` merges it into the client's file and keeps a backup (Claude Code, Codex, Antigravity only). `--scope user\|project`, `--url https://…` for a remote server, `--local` to use this checkout instead of npm. |
+| `npx vibelane connect profiles` | Lists integration profiles (Supabase read-only, Neon, Sentry, PostHog, Stripe sandbox, shadcn, compat): what each may do and what works without it. |
+| `npx vibelane connect <client> --profile supabase [--project <ref>] [--write]` | Adds the provider's own MCP server next to vibelane. vibelane does not proxy it and never sees a key: you sign in with the provider in the browser. See [docs/FREE-SERVICES.md](../../docs/FREE-SERVICES.md). |
 | `npx vibelane scan` | `security_scan` from the terminal (without the network probe); exit code 1 when publishing should be blocked. |
 | `npx vibelane uninstall [--yes]` | Removes what setup added; keeps files you changed. |
 
@@ -63,6 +65,10 @@ Hook scripts are generated from `src/hooks/` into `hooks/scripts/` (the plugin) 
 | `VIBELANE_JOURNAL` | on | `off` stops writing the local run journal used by `cost_report` |
 | `VIBELANE_TOOLS_DIR` | `~/.vibelane/tools` | Where `ui_check` puts Playwright and axe-core when the person agrees |
 | `VIBELANE_SEMGREP` | on if installed | `off` skips Semgrep even when it is installed |
+| `VIBELANE_OFFLINE` | off | `1` turns off every external service (docs sources, package check, deploy, browser download); local checks keep working |
+| `VIBELANE_PROFILES` | — | Comma list of profiles that add tools; today only `compat` (`skills_list`, `skill_get`). Same as `--profiles=compat` |
+| `VIBELANE_REGISTRY` | packaged | Another `integrations.json` for `connect --profile` |
+| `VIBELANE_SKILLS_DIR` | packaged | Where `skill_get` reads skills |
 | `CLOUDFLARE_API_TOKEN` | — | Optional, for Cloudflare deploys without `wrangler login`. Set it in the environment, never in chat |
 
 ## Develop

@@ -72,7 +72,7 @@ export function parseArgs(argv: string[]): Args {
       else if (
         argv[i + 1] &&
         !argv[i + 1]!.startsWith('-') &&
-        ['url', 'lang', 'scope', 'platform', 'dir'].includes(k)
+        ['url', 'lang', 'scope', 'platform', 'dir', 'profile', 'project'].includes(k)
       )
         out.flags[k] = argv[++i]!;
       else out.flags[k] = true;

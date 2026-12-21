@@ -39,6 +39,8 @@ npx vibelane doctor
 
 - If guard rails are missing, offer `npx vibelane setup`. It shows every file it will add and asks before changing anything.
 - If no agent is connected, `npx vibelane connect <claude|codex|antigravity>` prints the exact config.
+- Services are optional. Only when the app really uses one, suggest its profile, for example `npx vibelane connect claude --profile supabase --project <ref>` (read-only). `npx vibelane connect profiles` says what each profile may do and what works without it.
+- No internet or no accounts: everything local still works. `VIBELANE_OFFLINE=1` turns off every external service.
 
 Read the doctor output back in plain words. Fix problems marked with a cross before writing code.
 

@@ -43,6 +43,14 @@ export async function runCli(argv: string[]): Promise<number> {
               : undefined,
           url: typeof args.flags.url === 'string' ? args.flags.url : undefined,
           local: args.flags.local === true,
+          profiles:
+            typeof args.flags.profile === 'string'
+              ? args.flags.profile
+                  .split(',')
+                  .map((x) => x.trim())
+                  .filter(Boolean)
+              : undefined,
+          project: typeof args.flags.project === 'string' ? args.flags.project : undefined,
         });
       case 'help':
         console.log(m('help', { version: VERSION }));

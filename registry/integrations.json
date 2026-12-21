@@ -1,0 +1,242 @@
+{
+  "$schema": "../schemas/registry.schema.json",
+  "version": 1,
+  "profiles": [
+    {
+      "id": "supabase",
+      "name": "Supabase",
+      "kind": "mcp-remote",
+      "source_url": "https://supabase.com/docs/guides/getting-started/mcp",
+      "license": "unknown",
+      "server_name": "supabase",
+      "url": "https://mcp.supabase.com/mcp",
+      "query": { "read_only": "true" },
+      "scope": {
+        "kind": "query",
+        "name": "project_ref",
+        "hint": "project ref, e.g. abcdefghijklmnop"
+      },
+      "auth": "oauth",
+      "permissions": "read",
+      "risk": "medium",
+      "safety": {
+        "en": "Read-only (read_only=true): the agent can look at tables and run read queries, never change data. Add --project <ref> to limit it to one project.",
+        "ru": "Только чтение (read_only=true): агент смотрит таблицы и выполняет запросы на чтение, но не меняет данные. С --project <ref> — только один проект."
+      },
+      "fallback": {
+        "en": "Without it: security_scan reads RLS from the SQL migrations; run migrations in the Supabase SQL editor yourself; the Supabase CLI has a local server at http://localhost:54321/mcp.",
+        "ru": "Без него: security_scan читает RLS из SQL-миграций; миграции можно выполнить в SQL editor Supabase самому; у Supabase CLI есть локальный сервер http://localhost:54321/mcp."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "neon",
+      "name": "Neon",
+      "kind": "mcp-remote",
+      "source_url": "https://neon.com/docs/ai/neon-mcp-server",
+      "license": "unknown",
+      "server_name": "neon",
+      "url": "https://mcp.neon.tech/mcp",
+      "query": { "readonly": "true" },
+      "scope": { "kind": "query", "name": "projectId", "hint": "Neon project id" },
+      "auth": "oauth",
+      "permissions": "read",
+      "risk": "medium",
+      "safety": {
+        "en": "Read-only (readonly=true). Add --project <id> to limit it to one project.",
+        "ru": "Только чтение (readonly=true). С --project <id> — только один проект."
+      },
+      "fallback": {
+        "en": "Without it: use the Neon console's SQL editor, or psql with the connection string from .env.",
+        "ru": "Без него: SQL editor в консоли Neon или psql со строкой подключения из .env."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "sentry",
+      "name": "Sentry",
+      "kind": "mcp-remote",
+      "source_url": "https://mcp.sentry.dev/",
+      "license": "unknown",
+      "server_name": "sentry",
+      "url": "https://mcp.sentry.dev/mcp",
+      "scope": { "kind": "path", "hint": "organization/project, e.g. my-org/my-app" },
+      "auth": "oauth",
+      "permissions": "read-write",
+      "risk": "medium",
+      "safety": {
+        "en": "No read-only switch is documented. Add --project <org>/<project> to limit it to one project (Sentry recommends this).",
+        "ru": "Режима «только чтение» в документации нет. Укажите --project <организация>/<проект>, чтобы ограничить одним проектом (так советует Sentry)."
+      },
+      "fallback": {
+        "en": "Without it: read errors in the Sentry web app and paste the stack trace into the chat; or PostHog error tracking.",
+        "ru": "Без него: смотрите ошибки на сайте Sentry и вставьте стек вызовов в чат; или учёт ошибок в PostHog."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "posthog",
+      "name": "PostHog",
+      "kind": "mcp-remote",
+      "source_url": "https://posthog.com/docs/model-context-protocol",
+      "license": "unknown",
+      "server_name": "posthog",
+      "url": "https://mcp.posthog.com/mcp",
+      "query": { "readonly": "true" },
+      "auth": "oauth",
+      "permissions": "read",
+      "risk": "low",
+      "safety": {
+        "en": "Read-only (readonly=true). The region (US or EU) follows the account you sign in with.",
+        "ru": "Только чтение (readonly=true). Регион (США или ЕС) выбирается по аккаунту, которым вы входите."
+      },
+      "fallback": {
+        "en": "Without it: open the PostHog dashboards in the browser; the app keeps working without analytics.",
+        "ru": "Без него: открывайте дашборды PostHog в браузере; приложение работает и без аналитики."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "stripe",
+      "name": "Stripe (sandbox)",
+      "kind": "mcp-remote",
+      "source_url": "https://docs.stripe.com/mcp",
+      "license": "unknown",
+      "server_name": "stripe",
+      "url": "https://mcp.stripe.com",
+      "auth": "oauth",
+      "permissions": "test-only",
+      "risk": "high",
+      "safety": {
+        "en": "On the Stripe sign-in screen choose ONLY a sandbox, never a live account: sandboxes move no real money. No read-only switch is documented.",
+        "ru": "На экране входа Stripe выберите ТОЛЬКО песочницу (sandbox), не боевой аккаунт: в песочнице нет настоящих денег. Режима «только чтение» в документации нет."
+      },
+      "fallback": {
+        "en": "Without it: work in the Stripe dashboard in a sandbox with test cards; the agent writes code against the Stripe docs (docs_lookup).",
+        "ru": "Без него: работайте в панели Stripe в песочнице с тестовыми картами; агент пишет код по документации Stripe (docs_lookup)."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "shadcn",
+      "name": "shadcn/ui",
+      "kind": "mcp-local",
+      "source_url": "https://ui.shadcn.com/docs/mcp",
+      "license": "unknown",
+      "server_name": "shadcn",
+      "command": "npx",
+      "args": ["shadcn@latest", "mcp"],
+      "auth": "none",
+      "permissions": "read",
+      "risk": "low",
+      "safety": {
+        "en": "Runs on your computer, no account. Browses and installs components from the public shadcn registry.",
+        "ru": "Работает на вашем компьютере, без аккаунта. Ищет и ставит компоненты из открытого реестра shadcn."
+      },
+      "fallback": {
+        "en": "Without it: npx shadcn@latest add <component>, and docs_lookup for the component docs.",
+        "ru": "Без него: npx shadcn@latest add <компонент> и docs_lookup для документации компонента."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "cloudflare-docs",
+      "name": "Cloudflare docs",
+      "kind": "mcp-remote",
+      "source_url": "https://developers.cloudflare.com/agents/model-context-protocol/mcp-servers-for-cloudflare/",
+      "license": "unknown",
+      "server_name": "cloudflare-docs",
+      "url": "https://docs.mcp.cloudflare.com/mcp",
+      "auth": "unknown",
+      "permissions": "read",
+      "risk": "low",
+      "safety": {
+        "en": "Documentation search only; it cannot change your Cloudflare account.",
+        "ru": "Только поиск по документации; аккаунт Cloudflare он менять не может."
+      },
+      "fallback": {
+        "en": "Without it: docs_lookup reads developers.cloudflare.com (llms.txt).",
+        "ru": "Без него: docs_lookup читает developers.cloudflare.com (llms.txt)."
+      },
+      "status": "candidate",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "compat",
+      "name": "Skills as tools",
+      "kind": "vibelane",
+      "source_url": "https://github.com/ilyasazelkhanov-hash/vibelane",
+      "license": "MIT",
+      "server_name": "vibelane",
+      "server_args": ["--profiles=compat"],
+      "auth": "none",
+      "permissions": "read",
+      "risk": "low",
+      "safety": {
+        "en": "Adds two read-only tools to vibelane, skills_list and skill_get, for clients that do not load skill files.",
+        "ru": "Добавляет в vibelane два инструмента только для чтения, skills_list и skill_get, для клиентов, которые не читают файлы навыков."
+      },
+      "fallback": {
+        "en": "Without it: the client reads skills from the plugin's skills/ folder.",
+        "ru": "Без него: клиент читает навыки из папки skills/ плагина."
+      },
+      "status": "tested",
+      "verified_scope": "local-smoke",
+      "verified_at": "2026-12-21"
+    },
+    {
+      "id": "design",
+      "name": "Design skills (suggestions)",
+      "kind": "suggestion",
+      "source_url": "https://github.com/ilyasazelkhanov-hash/vibelane/blob/main/docs/DESIGN-SOURCES.md",
+      "license": "various",
+      "suggest": [
+        {
+          "name": "anthropics/skills → frontend-design",
+          "url": "https://github.com/anthropics/skills",
+          "license": "Apache-2.0",
+          "role": "art direction (default)"
+        },
+        {
+          "name": "pbakaus/impeccable",
+          "url": "https://github.com/pbakaus/impeccable",
+          "license": "Apache-2.0",
+          "role": "visual quality audit"
+        },
+        {
+          "name": "vercel-labs/web-interface-guidelines",
+          "url": "https://github.com/vercel-labs/web-interface-guidelines",
+          "license": "MIT",
+          "role": "technical UI rules"
+        }
+      ],
+      "auth": "none",
+      "permissions": "read",
+      "risk": "low",
+      "safety": {
+        "en": "Nothing is installed: pick one art-direction skill and one process set per project and install it yourself.",
+        "ru": "Ничего не ставится: выберите один навык арт-дирекшна и один процессный набор на проект и поставьте сами."
+      },
+      "fallback": {
+        "en": "Without it: vibelane's own design skill and ui_check.",
+        "ru": "Без него: собственный навык design и ui_check."
+      },
+      "status": "approved",
+      "verified_scope": "documentation-only",
+      "verified_at": "2026-12-20"
+    }
+  ]
+}

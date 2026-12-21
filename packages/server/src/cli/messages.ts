@@ -18,9 +18,12 @@ Usage:
   vibelane doctor               check that everything is in place; says what to fix
   vibelane connect <client>     show the config for claude | codex | antigravity | cursor | vscode | all
          [--write] [--scope user|project] [--url https://...]
+         [--profile supabase,neon,...] [--project <id>]
+  vibelane connect profiles     list integration profiles: what each allows and what works without it
   vibelane scan                 look for secrets and vulnerable packages
   vibelane uninstall [--yes]    remove what setup added
-Options: --lang ru|en, --dir <project folder>`,
+Options: --lang ru|en, --dir <project folder>
+Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks keep working.`,
     ru: `vibelane {version}
 Как пользоваться:
   vibelane                      запустить MCP-сервер (это делает ваш агент)
@@ -28,9 +31,12 @@ Options: --lang ru|en, --dir <project folder>`,
   vibelane doctor               проверить, всё ли на месте, и подсказать, что исправить
   vibelane connect <клиент>     показать настройки для claude | codex | antigravity | cursor | vscode | all
          [--write] [--scope user|project] [--url https://...]
+         [--profile supabase,neon,...] [--project <id>]
+  vibelane connect profiles     список профилей интеграций: что каждый разрешает и что работает без него
   vibelane scan                 найти секреты и уязвимые пакеты
   vibelane uninstall [--yes]    убрать то, что поставил setup
-Параметры: --lang ru|en, --dir <папка проекта>`,
+Параметры: --lang ru|en, --dir <папка проекта>
+Без интернета: VIBELANE_OFFLINE=1 выключает все внешние службы; локальные проверки работают.`,
   },
   unknownCommand: {
     en: 'Unknown command "{cmd}". Run: npx vibelane --help',
@@ -44,8 +50,8 @@ Options: --lang ru|en, --dir <project folder>`,
   connectPut: { en: 'Put this into {file}:', ru: 'Добавьте это в {file}:' },
   connectRun: { en: 'Run this command:', ru: 'Выполните команду:' },
   connectOr: {
-    en: 'Or let vibelane do it (a backup is kept): npx vibelane connect {client} --write',
-    ru: 'Или пусть vibelane сделает это сам (копия старого файла сохранится): npx vibelane connect {client} --write',
+    en: 'Or let vibelane do it (a backup is kept): npx vibelane connect {client}{args} --write',
+    ru: 'Или пусть vibelane сделает это сам (копия старого файла сохранится): npx vibelane connect {client}{args} --write',
   },
   connectNoWrite: {
     en: 'Automatic writing is not available for {client}: its config format is not verified yet. Copy the text above by hand.',
@@ -65,6 +71,45 @@ Options: --lang ru|en, --dir <project folder>`,
   connectRestart: {
     en: 'Restart {client} so it picks up the change.',
     ru: 'Перезапустите {client}, чтобы он увидел изменения.',
+  },
+  profilesTitle: {
+    en: 'Integration profiles. None is needed: vibelane works without any of them.',
+    ru: 'Профили интеграций. Ни один не обязателен: vibelane работает и без них.',
+  },
+  profilesHow: {
+    en: 'Add one: npx vibelane connect claude --profile supabase (add --write to save it).',
+    ru: 'Подключить: npx vibelane connect claude --profile supabase (с --write — записать в настройки).',
+  },
+  profileSafety: { en: 'What it may do: {text}', ru: 'Что ему можно: {text}' },
+  profileFallback: { en: 'Works without it: {text}', ru: 'Без него тоже работает: {text}' },
+  profileSource: { en: 'Source (checked {date}): {url}', ru: 'Источник (проверено {date}): {url}' },
+  profileProjectOne: {
+    en: '--project works with one profile at a time that supports it (supabase, neon, sentry).',
+    ru: '--project работает с одним профилем за раз, который это поддерживает (supabase, neon, sentry).',
+  },
+  profileSuggest: {
+    en: 'Nothing to connect for "{id}": pick one of these and install it yourself:',
+    ru: 'Для «{id}» подключать нечего: выберите одно из этого и поставьте сами:',
+  },
+  profileAuthclaude: {
+    en: 'Sign in to {name}: in Claude Code run /mcp and follow the browser steps (or: claude mcp login {name}).',
+    ru: 'Вход в {name}: в Claude Code выполните /mcp и войдите в браузере (или: claude mcp login {name}).',
+  },
+  profileAuthcodex: {
+    en: 'Sign in to {name}: codex mcp login {name}',
+    ru: 'Вход в {name}: codex mcp login {name}',
+  },
+  profileAuthantigravity: {
+    en: 'Sign in to {name}: in Antigravity open MCP Servers and click Authenticate next to it.',
+    ru: 'Вход в {name}: в Antigravity откройте MCP Servers и нажмите Authenticate рядом с ним.',
+  },
+  profileAuthother: {
+    en: 'Sign in to {name}: your editor should open a sign-in page on first use (not verified by vibelane).',
+    ru: 'Вход в {name}: редактор должен открыть страницу входа при первом подключении (vibelane это не проверял).',
+  },
+  profileNoKeys: {
+    en: 'No key goes into the chat or into this file: you sign in with the provider in your browser.',
+    ru: 'Ключ не нужен ни в чате, ни в этом файле: вход — у поставщика, в браузере.',
   },
   codexTrust: {
     en: 'Codex reads a project config only in a trusted project.',
