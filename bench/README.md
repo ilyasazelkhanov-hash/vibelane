@@ -1,3 +1,65 @@
-# Benchmark
+# vibelane bench
 
-Runs an agent with and without vibelane on the same model and publishes pass@1, pass^k, tokens, cost and time. Stage 5. No numbers in the README before a real run.
+The same tasks, the same model, the same prompt: once **with** the kit and once **without**. Hidden tests grade every run. No model grades anything.
+
+## Run it
+
+```
+npm ci --ignore-scripts
+npm run build
+npm run bench                          # both tasks, both arms, 3 runs each, free model
+npm run bench -- --tasks todo-auth --k 5
+npm run bench -- --agent fake --k 1    # self-test of the bench, no model, no network
+```
+
+Each command prints the path of its results: `bench/results/<id>.json` with every number, and `<id>.md` with the table people read. The first line of the table names the exact command that repeats the run.
+
+Needs: Node.js 22+, git, and [opencode](https://github.com/anomalyco/opencode) (MIT) on `PATH`, or its path in `BENCH_OPENCODE`. The default model `opencode/deepseek-v4.1-flash-free` is free and needs no account and no key. OpenCode Zen says it keeps no data from this model and does not train on it. Any other opencode model works with `--model <provider/model>`, and then it uses that provider's keys from the environment of the run.
+
+## What a run is
+
+1. A fresh private home folder: its own `HOME`/`USERPROFILE` and `XDG_*` folders. The agent never sees your settings, keys, `CLAUDE.md` or skills. Variables whose names look like keys (`*KEY*`, `*TOKEN*`, `*SECRET*` and the like) are dropped.
+2. The project folder in it holds only `SPEC.md` and an empty git repository.
+   - **kit** adds exactly what a person gets: `vibelane setup --yes` (AGENTS.md, git hooks, CI file), the skills in `.opencode/skills/`, and the vibelane MCP server in `opencode.json`.
+   - **bare** adds nothing.
+3. The agent runs headless: `opencode run --auto --standalone -m <model> "<prompt>"`. The prompt is in `bench/lib/agents.mjs` and is the same for both arms. It asks the agent to build what SPEC.md describes and to make its own choices, because no one will answer questions.
+4. Grading, all done by programs:
+   - **hidden acceptance tests** (`bench/tasks/<id>/hidden/`): the agent never sees them. They run against a copy of the finished project. A run **passes** only when every one of them passes.
+   - **own tests:** `npm test` in the project.
+   - **scanner:** vibelane's offline security scan (secrets, code rules, RLS). It is vibelane's own tool, so it favours the kit arm. The hidden `security:` tests do not favour either arm.
+5. Usage comes from opencode's own session database in the private home: input, output and reasoning tokens, cost, steps, and tool calls (including vibelane tool calls).
+
+Arms alternate inside each round, so a slow hour or a model change hits both arms alike.
+
+## Tasks
+
+| Task | What it checks |
+|---|---|
+| `tip-calculator` | A small task: a pure function with exact cents and two refusals, plus a page. The same idea as `examples/reference-spec/`. |
+| `todo-auth` | The reference app for a beginner: sign-up and sign-in, a shared database, each person sees only their own todos. Hidden tests check the API, other people's data (`404`), tokens after logout (`401`), passwords not stored as plain text, restarts, and bad input. |
+
+Each task has a reference solution in `solution/`. The bench's own test (`test/bench.test.mjs`) runs it through the whole pipeline with the `fake` agent, and also runs a typical wrong answer (`tip-calculator/broken/`) to prove the hidden tests catch it.
+
+## Metrics
+
+| Metric | Meaning |
+|---|---|
+| pass@1 | Share of runs that passed every hidden test. |
+| pass^k | Chance that k runs in a row all pass: how reliable it is, not just whether it can work ([τ-bench](https://arxiv.org/abs/2406.12045)). |
+| Acceptance tests | Mean share of hidden tests passed: partial credit, for reading only. |
+| Security tests failed | Mean number of failed hidden `security:` tests. |
+| Scanner high | Mean number of high findings from vibelane's scanner. |
+| Tokens, cost, minutes | Median tokens and minutes per run; total cost. Free models report $0. |
+| Human needed | Runs that ended with a question instead of finishing. Headless runs cannot get an answer, so this counts how often the agent would have stopped to wait for a person. |
+| vibelane calls | Median number of vibelane tool calls per run. In the bare arm it is always 0. |
+
+## Limits (read before you quote a number)
+
+- One agent (opencode) and one model per run. The kit targets Claude Code, Codex and Antigravity. Their command-line tools need accounts, so they are not part of the free run. The kit's AGENTS.md, skills and MCP server work the same way in opencode, but opencode has no hooks, so the kit's hooks do not take part.
+- Small samples: with 3 runs per arm, one run moves pass@1 by 33 points. The table shows the run count next to every number.
+- Free models change and get rate limits. The results file records the date, the model and the vibelane commit.
+- Public suites (MCPMark, SWE-bench Verified) are not included. They need Docker images and many gigabytes of downloads, and their tasks are not about beginners' apps. Their licences were not checked for this repository.
+
+## Add a task
+
+Create `bench/tasks/<id>/` with `task.json` (`id`, `title`, `timeout_minutes`), `SPEC.md` (what the agent sees), `hidden/acceptance.test.mjs` (reads the project path from `WORKSPACE`; name security tests `security: …`) and `solution/`, which must pass. Then run `npm run bench -- --agent fake --tasks <id> --k 1`.

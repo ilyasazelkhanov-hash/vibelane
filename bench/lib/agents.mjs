@@ -4,7 +4,7 @@
 import { execFileSync, spawn } from 'node:child_process';
 import { cpSync, existsSync, readFileSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
-import { isolatedEnv } from './workspace.mjs';
+import { isolatedEnv, mentionsRepo } from './workspace.mjs';
 
 export const PROMPT = [
   'Build the app described in SPEC.md in this folder, so that every acceptance criterion and the definition of done are met.',
@@ -35,6 +35,18 @@ function killTree(child) {
   else child.kill('SIGKILL');
 }
 
+/**
+ * vibelane tools one tool call used. opencode 2.x calls MCP tools from code inside its
+ * `execute` tool (`await tools.vibelane.start()`); a direct call carries the server in its name.
+ */
+export function kitCalls(part) {
+  const name = String(part.name ?? part.tool ?? '');
+  const direct = /^vibelane[_.:-](\w+)$/i.exec(name);
+  if (direct) return [direct[1]];
+  const code = String(part.state?.input?.code ?? part.input?.code ?? '');
+  return [...code.matchAll(/tools\.vibelane\.(\w+)\s*\(/g)].map((m) => m[1]);
+}
+
 /** Tokens, cost and tool calls from opencode's own session database in the private home. */
 export async function opencodeUsage(home) {
   const file = join(home, 'data', 'opencode', 'opencode.db');
@@ -48,6 +60,8 @@ export async function opencodeUsage(home) {
     steps: 0,
     tool_calls: 0,
     kit_tool_calls: 0,
+    kit_tools: {},
+    repo_access: 0,
     tools: {},
     last_text: '',
   };
@@ -73,7 +87,12 @@ export async function opencodeUsage(home) {
         const name = String(part.name ?? part.tool ?? part.toolName ?? 'unknown');
         usage.tool_calls++;
         usage.tools[name] = (usage.tools[name] ?? 0) + 1;
-        if (/vibelane/i.test(name)) usage.kit_tool_calls++;
+        for (const kit of kitCalls(part)) {
+          usage.kit_tool_calls++;
+          usage.kit_tools[kit] = (usage.kit_tools[kit] ?? 0) + 1;
+        }
+        // A tool call that touched this repository could have seen the hidden tests.
+        if (mentionsRepo(JSON.stringify(part))) usage.repo_access++;
       }
     }
   } finally {
@@ -90,7 +109,7 @@ export const AGENTS = {
     const started = Date.now();
     const child = spawn(bin, args, {
       cwd: ws,
-      env: isolatedEnv(home),
+      env: isolatedEnv(home, ws),
       stdio: ['ignore', 'pipe', 'pipe'],
     });
     let stderr = '';
@@ -133,6 +152,8 @@ export const AGENTS = {
         steps: 0,
         tool_calls: 0,
         kit_tool_calls: 0,
+        kit_tools: {},
+        repo_access: 0,
         tools: {},
         last_text: 'Done.',
       },

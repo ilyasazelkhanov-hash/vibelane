@@ -10,7 +10,7 @@ import { AGENTS } from './lib/agents.mjs';
 import { grade } from './lib/grade.mjs';
 import { summarize } from './lib/metrics.mjs';
 import { markdown } from './lib/report.mjs';
-import { prepare, REPO, VIBELANE_BIN } from './lib/workspace.mjs';
+import { buildKitBundle, prepare, REPO, VIBELANE_BIN } from './lib/workspace.mjs';
 
 export const DEFAULT_MODEL = 'opencode/deepseek-v4.1-flash-free';
 const TASKS_DIR = join(REPO, 'bench', 'tasks');
@@ -95,6 +95,12 @@ export async function runBench(o, log = console.log) {
     summary: [],
   };
   mkdirSync(o.out, { recursive: true });
+  // A real agent gets the kit from a packed copy outside the repository, so nothing it can see
+  // points at the hidden tests. The fake agent needs no isolation and no network.
+  const kit = o.agent !== 'fake' && o.arms.includes('kit') ? buildKitBundle({ log }) : null;
+  result.meta.kit = kit
+    ? 'npm pack of packages/server, installed outside the repository'
+    : 'repository build';
   const save = () => {
     result.summary = summarize(result.runs, o.k);
     writeFileSync(join(o.out, `${id}.json`), `${JSON.stringify(result, null, 2)}\n`);
@@ -105,7 +111,7 @@ export async function runBench(o, log = console.log) {
     for (const task of tasks)
       for (const arm of round % 2 ? o.arms : [...o.arms].reverse()) {
         log(`[${round}/${o.k}] ${task.id} · ${arm}`);
-        const { home, ws } = prepare(task, arm);
+        const { home, ws } = prepare(task, arm, { kit });
         const run = await AGENTS[o.agent]({
           ws,
           home,
@@ -117,6 +123,7 @@ export async function runBench(o, log = console.log) {
         });
         const g = await grade(task, ws);
         const interventions = askedHuman(run.usage.last_text) ? 1 : 0;
+        const contaminated = (run.usage.repo_access ?? 0) > 0;
         const record = {
           task: task.id,
           arm,
@@ -126,8 +133,15 @@ export async function runBench(o, log = console.log) {
           timed_out: run.timed_out,
           exit_code: run.exit_code,
           interventions,
+          contaminated,
           usage: { ...run.usage, last_text: run.usage.last_text.slice(-300) },
-          note: run.timed_out ? 'timeout' : run.exit_code ? `agent exit ${run.exit_code}` : '',
+          note: contaminated
+            ? 'touched the bench repository: left out of the numbers'
+            : run.timed_out
+              ? 'timeout'
+              : run.exit_code
+                ? `agent exit ${run.exit_code}`
+                : '',
         };
         result.runs.push(record);
         log(
@@ -139,6 +153,7 @@ export async function runBench(o, log = console.log) {
       }
   result.meta.finished = new Date().toISOString();
   save();
+  if (kit && !o.keep) rmSync(kit.dir, { recursive: true, force: true, maxRetries: 3 });
   log(`\nResults: ${join(o.out, `${id}.md`)}`);
   return result;
 }

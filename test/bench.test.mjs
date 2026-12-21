@@ -1,13 +1,13 @@
 // The bench itself is tested with a fake agent, so CI needs no model, no network and no key.
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { findOpencode } from '../bench/lib/agents.mjs';
+import { findOpencode, kitCalls, opencodeUsage } from '../bench/lib/agents.mjs';
 import { parseTap } from '../bench/lib/grade.mjs';
 import { passAtK, passHatK, summarize } from '../bench/lib/metrics.mjs';
-import { isolatedEnv } from '../bench/lib/workspace.mjs';
+import { isolatedEnv, mentionsRepo, REPO } from '../bench/lib/workspace.mjs';
 import { askedHuman, loadTasks, parseArgs, runBench } from '../bench/run.mjs';
 
 test('pass@k and pass^k', () => {
@@ -50,6 +50,53 @@ test('the agent runs in a private home with no keys from the person', () => {
     delete process.env.BENCH_TEST_API_KEY;
   }
   assert.equal(findOpencode({ BENCH_OPENCODE: '/x/opencode' }), '/x/opencode');
+});
+
+test('nothing in the agent environment points at the bench repository', () => {
+  const sep = process.platform === 'win32' ? ';' : ':';
+  const env = isolatedEnv('/tmp/h', '/tmp/h/work/t', {
+    PWD: REPO,
+    INIT_CWD: REPO,
+    npm_package_json: join(REPO, 'package.json'),
+    SOME_DIR: join(REPO, 'bench'),
+    PATH: [join(REPO, 'node_modules', '.bin'), '/usr/bin'].join(sep),
+    LANG: 'en_US.UTF-8',
+  });
+  assert.equal(env.PWD, '/tmp/h/work/t', 'opencode reads its project folder from PWD');
+  assert.equal(env.INIT_CWD, undefined);
+  assert.equal(env.npm_package_json, undefined);
+  assert.equal(env.SOME_DIR, undefined);
+  assert.equal(env.PATH, '/usr/bin');
+  assert.equal(env.LANG, 'en_US.UTF-8');
+  assert.equal(
+    Object.values(env).some((v) => mentionsRepo(v)),
+    false,
+  );
+  // JSON doubles backslashes; case and slash style must not matter.
+  assert.ok(mentionsRepo(JSON.stringify({ path: REPO.toUpperCase() })));
+  assert.ok(mentionsRepo(REPO.replace(/\\/g, '/')));
+});
+
+test('a run that touched the repository is left out of the numbers', () => {
+  const run = (passed, contaminated) => ({
+    task: 't',
+    arm: 'kit',
+    passed,
+    contaminated,
+    acceptance: { total: 1, passed: passed ? 1 : 0, security_failed: 0 },
+    own_tests: { passed: true },
+    scan: { high: 0 },
+    usage: { tokens_total: 1, cost_usd: 0, kit_tool_calls: 0 },
+    minutes: 1,
+    interventions: 0,
+  });
+  const [s] = summarize([run(true, true), run(false, false)], 3);
+  assert.equal(s.contaminated, 1);
+  assert.equal(s.runs, 1);
+  assert.equal(s.pass_at_1, 0);
+  const [none] = summarize([run(true, true)], 3);
+  assert.equal(none.pass_at_1, null);
+  assert.equal(none.pass_hat_k, null);
 });
 
 test('end to end with a fake agent: the reference solution passes, a broken one fails', async () => {
@@ -113,5 +160,62 @@ test('end to end with a fake agent: the reference solution passes, a broken one 
     assert.deepEqual(summarize(bad.runs, 3)[0].k, 1);
   } finally {
     rmSync(out, { recursive: true, force: true, maxRetries: 3 });
+  }
+});
+
+test("vibelane calls are counted, also through opencode's execute tool", () => {
+  const code =
+    'const a = await tools.vibelane.start();\nreturn tools.vibelane.spec_check({}) && tools.other.x();';
+  assert.deepEqual(kitCalls({ name: 'execute', state: { input: { code } } }), [
+    'start',
+    'spec_check',
+  ]);
+  assert.deepEqual(kitCalls({ name: 'vibelane_run_checks' }), ['run_checks']);
+  assert.deepEqual(kitCalls({ name: 'shell', state: { input: { command: 'ls' } } }), []);
+});
+
+test('usage is read from an opencode session database', async () => {
+  const { DatabaseSync } = await import('node:sqlite');
+  const home = mkdtempSync(join(tmpdir(), 'bench-db-'));
+  try {
+    const dir = join(home, 'data', 'opencode');
+    mkdirSync(dir, { recursive: true });
+    const db = new DatabaseSync(join(dir, 'opencode.db'));
+    db.exec('create table session_message (seq integer, type text, data text)');
+    const add = db.prepare('insert into session_message values (?, ?, ?)');
+    const tool = (name, input) => ({ type: 'tool', name, state: { status: 'completed', input } });
+    add.run(1, 'user', JSON.stringify({ content: [{ type: 'text', text: 'hi' }] }));
+    add.run(
+      2,
+      'assistant',
+      JSON.stringify({
+        cost: 0.01,
+        tokens: { input: 100, output: 20, reasoning: 5, cache: { read: 50 } },
+        content: [
+          tool('execute', { code: 'await tools.vibelane.start()' }),
+          tool('read', { path: join(REPO, 'bench', 'tasks') }),
+        ],
+      }),
+    );
+    add.run(
+      3,
+      'assistant',
+      JSON.stringify({
+        cost: 0,
+        tokens: { input: 10, output: 2 },
+        content: [{ type: 'text', text: 'Done.' }],
+      }),
+    );
+    db.close();
+    const u = await opencodeUsage(home);
+    assert.equal(u.tokens_total, 137);
+    assert.equal(u.tokens_cache_read, 50);
+    assert.equal(u.steps, 2);
+    assert.equal(u.tool_calls, 2);
+    assert.deepEqual(u.kit_tools, { start: 1 });
+    assert.equal(u.repo_access, 1, 'reading the bench repository is noticed');
+    assert.equal(u.last_text, 'Done.');
+  } finally {
+    rmSync(home, { recursive: true, force: true, maxRetries: 3 });
   }
 });

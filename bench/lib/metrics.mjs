@@ -35,17 +35,20 @@ export function summarize(runs, k) {
     const key = `${r.task}\u0000${r.arm}`;
     groups.set(key, [...(groups.get(key) ?? []), r]);
   }
-  return [...groups.values()].map((list) => {
+  return [...groups.values()].map((all) => {
+    // A run that touched the bench repository could have seen the hidden tests: it does not count.
+    const list = all.filter((r) => !r.contaminated);
     const n = list.length;
     const c = list.filter((r) => r.passed).length;
     const ok = (f) => list.map(f).filter((x) => typeof x === 'number');
     return {
-      task: list[0].task,
-      arm: list[0].arm,
+      task: all[0].task,
+      arm: all[0].arm,
+      contaminated: all.length - list.length,
       runs: n,
       passed: c,
       pass_at_1: passAtK(n, c, 1),
-      pass_hat_k: passHatK(n, c, Math.min(k, n)),
+      pass_hat_k: n ? passHatK(n, c, Math.min(k, n)) : null,
       k: Math.min(k, n),
       acceptance_rate: mean(
         ok((r) => (r.acceptance.total ? r.acceptance.passed / r.acceptance.total : 0)),

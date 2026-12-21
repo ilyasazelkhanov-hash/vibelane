@@ -14,12 +14,12 @@ export function markdown(result) {
     `- Started ${meta.started}, finished ${meta.finished ?? 'not yet'}`,
     `- Repeat: \`${meta.command}\``,
     '',
-    '| Task | Arm | Runs | pass@1 | pass^k | Acceptance tests | Security tests failed (mean) | Scanner high (mean) | Own tests green | Tokens (median) | Cost | Minutes (median) | Human needed | vibelane calls (median) | Timeouts |',
-    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
+    '| Task | Arm | Runs | pass@1 | pass^k | Acceptance tests | Security tests failed (mean) | Scanner high (mean) | Own tests green | Tokens (median) | Cost | Minutes (median) | Human needed | vibelane calls (median) | Timeouts | Left out |',
+    '|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|',
   ];
   for (const s of summary)
     lines.push(
-      `| ${s.task} | ${s.arm} | ${s.runs} | ${pct(s.pass_at_1)} | ${pct(s.pass_hat_k)} (k=${s.k}) | ${pct(s.acceptance_rate)} | ${num(s.security_tests_failed, 1)} | ${num(s.scanner_high, 1)} | ${pct(s.own_tests_pass_rate)} | ${num(s.tokens_median)} | $${num(s.cost_usd_total, 2)} | ${num(s.minutes_median, 1)} | ${s.interventions_total} | ${num(s.kit_tool_calls_median)} | ${s.timeouts} |`,
+      `| ${s.task} | ${s.arm} | ${s.runs} | ${pct(s.pass_at_1)} | ${pct(s.pass_hat_k)} (k=${s.k}) | ${pct(s.acceptance_rate)} | ${num(s.security_tests_failed, 1)} | ${num(s.scanner_high, 1)} | ${pct(s.own_tests_pass_rate)} | ${num(s.tokens_median)} | $${num(s.cost_usd_total, 2)} | ${num(s.minutes_median, 1)} | ${s.interventions_total} | ${num(s.kit_tool_calls_median)} | ${s.timeouts} | ${s.contaminated} |`,
     );
   lines.push(
     '',
@@ -35,7 +35,7 @@ export function markdown(result) {
   );
   lines.push(
     '',
-    'How to read this: pass@1 is the share of runs that passed every hidden acceptance test. pass^k is the chance that k runs in a row all pass. "Human needed" counts runs that ended by asking a question instead of finishing. "Scanner high" comes from vibelane\'s own scanner, so it favours the kit arm; the hidden security tests do not.',
+    'How to read this: pass@1 is the share of runs that passed every hidden acceptance test. pass^k is the chance that k runs in a row all pass. "Human needed" counts runs that ended by asking a question instead of finishing. "Scanner high" comes from vibelane\'s own scanner, so it favours the kit arm; the hidden security tests do not. "Left out" counts runs whose agent touched the bench repository (where the hidden tests live); they are not in any number.',
     '',
   );
   return lines.join('\n');
