@@ -1,0 +1,26 @@
+{
+  "name": "vibelane-repo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Monorepo of vibelane: MCP server, skills and plugins for vibe coding in Claude Code, Codex and Antigravity.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "validate": "node scripts/validate.mjs",
+    "test": "node --test \"test/**/*.test.mjs\"",
+    "check": "npm run lint && npm run format:check && npm run validate && npm test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "ajv": "^8.20.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.3"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "vibelane",
+  "plugins": [
+    {
+      "name": "vibelane",
+      "source": { "source": "local", "path": "./" },
+      "policy": { "installation": "AVAILABLE", "authentication": "ON_INSTALL" },
+      "category": "Coding"
+    }
+  ]
+}

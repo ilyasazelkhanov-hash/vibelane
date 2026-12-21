@@ -1,0 +1,6 @@
+{
+  "name": "vibelane",
+  "version": "0.0.0",
+  "description": "Free kit that takes an AI coding agent from idea to a checked, secure deploy: specs, checks, security gate, free hosting.",
+  "skills": "./skills/"
+}

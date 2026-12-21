@@ -1,0 +1,14 @@
+{
+  "name": "vibelane",
+  "description": "vibelane: free kit for vibe coding from idea to a checked, secure deploy.",
+  "owner": {
+    "name": "vibelane contributors"
+  },
+  "plugins": [
+    {
+      "name": "vibelane",
+      "source": "./",
+      "description": "Free kit that takes an AI coding agent from idea to a checked, secure deploy: specs, checks, security gate, free hosting."
+    }
+  ]
+}
