@@ -27,9 +27,12 @@ export function isPrivateAddress(ip: string): boolean {
   if (isIP(ip) === 6) {
     const v = ip.toLowerCase();
     if (v === '::1' || v === '::') return true;
-    if (v.startsWith('fc') || v.startsWith('fd') || v.startsWith('fe80')) return true;
+    // unique-local, link-local, site-local, multicast, NAT64 and documentation ranges
+    if (/^(f[cd]|fe[89a-f]|ff)/.test(v) || v.startsWith('64:ff9b') || v.startsWith('2001:db8'))
+      return true;
     const mapped = /^::ffff:(\d+\.\d+\.\d+\.\d+)$/.exec(v);
-    return mapped ? isPrivateAddress(mapped[1]!) : false;
+    if (mapped) return isPrivateAddress(mapped[1]!);
+    return v.startsWith('::ffff:') || v.startsWith('::');
   }
   const p = ip.split('.').map(Number);
   const [a = 0, b = 0] = p;
@@ -41,6 +44,9 @@ export function isPrivateAddress(ip: string): boolean {
     (a === 169 && b === 254) ||
     (a === 172 && b >= 16 && b <= 31) ||
     (a === 192 && b === 168) ||
+    (a === 192 && b === 0 && (p[2] === 0 || p[2] === 2)) ||
+    (a === 198 && b === 51 && p[2] === 100) ||
+    (a === 203 && b === 0 && p[2] === 113) ||
     (a === 198 && (b === 18 || b === 19)) ||
     a >= 224
   );

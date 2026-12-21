@@ -8,6 +8,9 @@ export function setLang(l: string | true | undefined): void {
     process.env.VIBELANE_LANG = l; // tool texts reused by the CLI follow the same language
   }
 }
+export function getLang(): Lang {
+  return forced ?? detectLang();
+}
 
 const M = {
   help: {
@@ -22,6 +25,8 @@ Usage:
   vibelane connect profiles     list integration profiles: what each allows and what works without it
   vibelane scan                 look for secrets and vulnerable packages
   vibelane uninstall [--yes]    remove what setup added
+  vibelane serve [--port 8787]  run the team server over HTTPS with sign-in (needs PUBLIC_URL)
+  vibelane people add|invite|list|remove|restore|delete "Name"   who may use the team server
 Options: --lang ru|en, --dir <project folder>
 Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks keep working.`,
     ru: `vibelane {version}
@@ -35,6 +40,8 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
   vibelane connect profiles     список профилей интеграций: что каждый разрешает и что работает без него
   vibelane scan                 найти секреты и уязвимые пакеты
   vibelane uninstall [--yes]    убрать то, что поставил setup
+  vibelane serve [--port 8787]  запустить командный сервер со входом (нужен PUBLIC_URL)
+  vibelane people add|invite|list|remove|restore|delete "Имя"   кому можно пользоваться командным сервером
 Параметры: --lang ru|en, --dir <папка проекта>
 Без интернета: VIBELANE_OFFLINE=1 выключает все внешние службы; локальные проверки работают.`,
   },
