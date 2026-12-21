@@ -3,7 +3,10 @@ import { detectLang, type Lang } from '../i18n.js';
 
 let forced: Lang | undefined;
 export function setLang(l: string | true | undefined): void {
-  if (l === 'ru' || l === 'en') forced = l;
+  if (l === 'ru' || l === 'en') {
+    forced = l;
+    process.env.VIBELANE_LANG = l; // tool texts reused by the CLI follow the same language
+  }
 }
 
 const M = {

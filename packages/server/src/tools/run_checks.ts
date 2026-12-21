@@ -15,6 +15,7 @@ import {
 import { tail } from '../redact.js';
 import { updateState } from '../hooks/state.js';
 import { JobStore } from '../jobs.js';
+import { record } from '../journal.js';
 import { defineTool } from '../tool.js';
 
 const checkResult = z.object({
@@ -41,7 +42,7 @@ interface PlannedCheck {
   args: string[];
 }
 
-async function planChecks(dir: string, wanted: CheckName[]): Promise<PlannedCheck[]> {
+export async function planChecks(dir: string, wanted: CheckName[]): Promise<PlannedCheck[]> {
   const pkg = readPackageJson(dir);
   const plan: PlannedCheck[] = [];
   if (pkg) {
@@ -61,7 +62,7 @@ async function planChecks(dir: string, wanted: CheckName[]): Promise<PlannedChec
   return plan;
 }
 
-async function runPlan(
+export async function runPlan(
   dir: string,
   plan: PlannedCheck[],
   timeoutMs: number,
@@ -87,7 +88,7 @@ async function runPlan(
   return results;
 }
 
-function finish(results: CheckResult[], folder: string): Output {
+export function finish(results: CheckResult[], folder: string): Output {
   const failed = results.filter((r) => !r.passed);
   return {
     status: failed.length ? 'failed' : 'passed',
@@ -157,6 +158,12 @@ export const runChecksTool = defineTool({
     const job = jobs.start(async () => {
       const startedAt = Date.now();
       const out = finish(await runPlan(dir, plan, timeoutMs), folder);
+      record(root, {
+        kind: 'checks',
+        status: out.status,
+        duration_ms: Date.now() - startedAt,
+        detail: out.results.map((r) => `${r.name}:${r.passed ? 'ok' : 'fail'}`).join(' '),
+      });
       updateState(root, (s) => ({
         ...s,
         checks: { at: startedAt, status: out.status === 'failed' ? 'failed' : 'passed' },

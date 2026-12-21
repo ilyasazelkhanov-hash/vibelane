@@ -61,9 +61,19 @@ export function run(command: string, args: string[], opts: RunOptions): Promise<
       const next = current + chunk.toString('utf8');
       return next.length > maxBuffer ? next.slice(-maxBuffer) : next;
     };
+    const env: NodeJS.ProcessEnv = {
+      ...process.env,
+      CI: '1',
+      FORCE_COLOR: '0',
+      NO_COLOR: '1',
+      ...opts.env,
+    };
+    // Set by a parent `node --test`; inherited, it makes the project's own `node --test` report to
+    // that parent and exit 0 even when its tests fail.
+    delete env.NODE_TEST_CONTEXT;
     const child = spawn(file, finalArgs, {
       cwd: opts.cwd,
-      env: { ...process.env, CI: '1', FORCE_COLOR: '0', NO_COLOR: '1', ...opts.env },
+      env,
       windowsHide: true,
       detached: process.platform !== 'win32',
       stdio: ['ignore', 'pipe', 'pipe'],

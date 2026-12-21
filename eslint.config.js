@@ -20,6 +20,11 @@ export default [
     },
     rules: safety,
   },
+  {
+    // Template front-ends run in the browser.
+    files: ['templates/*/src/**/*.js'],
+    languageOptions: { globals: { ...globals.browser } },
+  },
   ...tseslint.configs.recommended.map((c) => ({ ...c, files: ['**/*.ts'] })),
   {
     files: ['**/*.ts'],

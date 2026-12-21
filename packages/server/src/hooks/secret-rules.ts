@@ -42,6 +42,12 @@ export const SECRET_RULES: SecretRule[] = [
     severity: 'high',
   },
   {
+    id: 'supabase-secret-key',
+    title: 'Supabase secret key',
+    re: /\bsb_secret_[A-Za-z0-9_-]{20,}/,
+    severity: 'high',
+  },
+  {
     id: 'stripe-live-key',
     title: 'Stripe live secret key',
     re: /\b(?:sk|rk)_live_[A-Za-z0-9]{20,}\b/,
@@ -102,28 +108,54 @@ function mask(value: string): string {
 }
 
 /** Scans one text for secrets. Values are never returned, only a masked preview. */
+/** A JWT whose payload says role=service_role (Supabase's legacy admin key). */
+function isServiceRoleJwt(token: string): boolean {
+  const part = token.split('.')[1];
+  if (!part) return false;
+  try {
+    const json = Buffer.from(part.replace(/-/g, '+').replace(/_/g, '/'), 'base64').toString('utf8');
+    return /"role"\s*:\s*"service_role"/.test(json);
+  } catch {
+    return false;
+  }
+}
+
+/** Long lines (minified bundles) are scanned in overlapping pieces. */
+function pieces(line: string): string[] {
+  if (line.length <= 5000) return [line];
+  const out: string[] = [];
+  for (let i = 0; i < line.length && out.length < 400; i += 3800) out.push(line.slice(i, i + 4000));
+  return out;
+}
+
 export function scanText(text: string, file: string): SecretFinding[] {
   const findings: SecretFinding[] = [];
   const lines = text.split(/\r?\n/);
-  lines.forEach((line, i) => {
-    if (line.length > 5000) return;
-    let specific = false;
-    for (const rule of SECRET_RULES) {
-      if (rule.id === 'generic-secret' && specific) continue; // a named rule already explains this line
-      const m = rule.re.exec(line);
-      if (!m) continue;
-      const value = m[1] ?? m[0];
-      if (rule.id === 'generic-secret' && PLACEHOLDER.test(value)) continue;
-      if (rule.id === 'database-url' && PLACEHOLDER.test(m[0])) continue;
-      if (rule.id !== 'generic-secret' && rule.id !== 'jwt') specific = true;
-      findings.push({
-        file,
-        line: i + 1,
-        rule: rule.id,
-        title: rule.title,
-        severity: rule.severity,
-        preview: mask(value),
-      });
+  lines.forEach((full, i) => {
+    const seen = new Set<string>();
+    for (const line of pieces(full)) {
+      let specific = false;
+      for (const rule of SECRET_RULES) {
+        if (rule.id === 'generic-secret' && specific) continue; // a named rule already explains this line
+        const m = rule.re.exec(line);
+        if (!m) continue;
+        const value = m[1] ?? m[0];
+        if (rule.id === 'generic-secret' && PLACEHOLDER.test(value)) continue;
+        if (rule.id === 'database-url' && PLACEHOLDER.test(m[0])) continue;
+        if (rule.id !== 'generic-secret' && rule.id !== 'jwt') specific = true;
+        const admin = rule.id === 'jwt' && isServiceRoleJwt(m[0]);
+        const id = admin ? 'supabase-service-role' : rule.id;
+        if (seen.has(id + value)) continue;
+        seen.add(id + value);
+        findings.push({
+          file,
+          line: i + 1,
+          rule: id,
+          title: admin ? 'Supabase service_role key' : rule.title,
+          severity: admin ? 'high' : rule.severity,
+          preview: mask(value),
+        });
+      }
     }
   });
   return findings;

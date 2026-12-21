@@ -24,10 +24,10 @@ Open SPEC.md. For each criterion, pick the strongest proof available:
 | Strength | Proof |
 | --- | --- |
 | Best | An automated test that does exactly what the criterion says, passing in `run_checks` |
-| Good | You ran the app and checked it in a browser (or with a browser tool), including a screenshot |
+| Good | You ran the app and checked it in a browser: `ui_check` (console errors, accessibility, screenshot) or a browser tool |
 | Weak | You read the code and believe it works: say so, and say it is not verified |
 
-For a web app, start the dev server, open the page and click through the criterion as a user would. Try the sad path too: empty input, wrong value, page reload, a narrow phone-sized window.
+For a web app, start the dev server (or build), call `ui_check` with its `url` or let it serve the built folder, and look at the screenshot. `ui_check` needs a browser download the first time: ask the person, then pass `install: true`. Click through the criterion as a user would. Try the sad path too: empty input, wrong value, page reload, a narrow phone-sized window.
 
 ## 3. Report
 

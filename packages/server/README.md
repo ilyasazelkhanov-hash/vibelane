@@ -1,6 +1,6 @@
 # vibelane MCP server
 
-The MCP server of [vibelane](../../README.md). It runs on your computer over stdio and gives your agent nine tools:
+The MCP server of [vibelane](../../README.md). It runs on your computer over stdio and gives your agent twelve tools:
 
 | Tool | What it does |
 |---|---|
@@ -10,9 +10,12 @@ The MCP server of [vibelane](../../README.md). It runs on your computer over std
 | `code_map` | Project map (folders, languages, key files) or code search (ripgrep when installed, plain Node otherwise). Read-only. |
 | `review_pack` | Diff + new files + acceptance criteria + a brief for a fresh-context reviewer (spec mismatches, bugs, security; not style). Secrets masked. Read-only. |
 | `run_checks` | Runs the project's own `lint`, `typecheck`, `test` and `build` scripts (or `ruff` and `pytest`) and reports what failed. Long runs return a `job_id` to poll. |
-| `security_scan` | Finds leaked keys, tokens and passwords (values are never shown) and vulnerable dependencies (`npm audit`; OSV for pinned `requirements.txt`). |
+| `ui_check` | Opens a page in a headless browser (a URL, or the built site served on 127.0.0.1): console errors, accessibility problems (axe-core), a screenshot. The browser is downloaded only after the person agrees (`install: true`). |
+| `security_scan` | Leaked keys, tokens and passwords in files and in built files (values are never shown); risky code (built-in rules, plus Semgrep CE if installed); tables without row-level security in SQL migrations; vulnerable dependencies (`npm audit`; OSV for pinned `requirements.txt`). With the person's consent, `rls_probe` checks read-only whether Supabase tables can be read with the public key. |
 | `docs_lookup` | Gets current documentation for a library: llms.txt → DeepWiki → GitMCP → GitHub README → Context7 (only with `CONTEXT7_API_KEY`). |
 | `checkpoint` | Saves, lists and restores snapshots of the project files. Uses git refs under `refs/vibelane/`, so branches, commits and the staging area are never touched. Restore needs `confirm: true`. |
+| `deploy_preview` | Publishes the built folder to Cloudflare Pages (`npx wrangler@4`) or GitHub Pages (a normal push to `gh-pages`). Runs the checks and the security scan first and refuses when they are red. The first call returns a plan and a one-time `confirm_token`; only a second call with that token, after the person's yes, publishes. |
+| `cost_report` | Local journal of checks, scans, UI checks and deploys: counts, outcomes, time, and costs where a platform reports them. Read-only. |
 
 No keys, accounts or card are needed. Every tool answers with `structuredContent` that matches its `outputSchema`, plus the same data as text. Errors say what happened and what to do next.
 
@@ -22,6 +25,7 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 - Programs run without a shell (argument arrays). On Windows, `npm`/`pnpm`/`yarn`/`bun` are `.cmd` files that only start through `cmd.exe`: for those, every argument must match a strict pattern (letters, digits, `:._@/=-`), and the only arguments are fixed script names.
 - Network requests go only to public `https` addresses; private, loopback and link-local addresses are blocked on every redirect. Responses are size- and time-limited. Text from the internet is marked as untrusted.
 - Output that looks like a credential is masked before it leaves the server.
+- Publishing needs green checks, a security scan without blockers, and a second call with a one-time token after the person says yes. The token is tied to the target, the folder and the exact files.
 - No telemetry.
 
 ## Command line
@@ -33,7 +37,7 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 | `npx vibelane setup [--yes] [--platform claude,codex,antigravity]` | Shows the plan, asks, then adds: a vibelane section in AGENTS.md, agent hooks for the three platforms, git `pre-commit` (secret scan) and `pre-push` (lint, type check) hooks in pure Node, `.env` in `.gitignore`, and a CI workflow. Never replaces a hook it did not write. |
 | `npx vibelane doctor` | Plain-language check of Node, git, `.env` safety, checks, guard rails and agent connection; each problem comes with what to do. |
 | `npx vibelane connect <claude\|codex\|antigravity\|cursor\|vscode\|all>` | Prints the config. `--write` merges it into the client's file and keeps a backup (Claude Code, Codex, Antigravity only). `--scope user\|project`, `--url https://…` for a remote server, `--local` to use this checkout instead of npm. |
-| `npx vibelane scan` | `security_scan` from the terminal; exit code 1 when publishing should be blocked. |
+| `npx vibelane scan` | `security_scan` from the terminal (without the network probe); exit code 1 when publishing should be blocked. |
 | `npx vibelane uninstall [--yes]` | Removes what setup added; keeps files you changed. |
 
 Messages follow the system language or `--lang ru|en`. All CLI text is in `src/cli/messages.ts`.
@@ -55,7 +59,11 @@ Hook scripts are generated from `src/hooks/` into `hooks/scripts/` (the plugin) 
 | `VIBELANE_CHECK_TIMEOUT_MS` | `900000` | Time limit for one check |
 | `VIBELANE_DOCS_SOURCES` | all | Comma list of `llms_txt,deepwiki,gitmcp,github_readme,context7` |
 | `CONTEXT7_API_KEY` | — | Optional. Set it in the environment, never in chat |
-| `VIBELANE_STATE_DIR` | `~/.vibelane/state` | Where the hooks and the server keep per-project state |
+| `VIBELANE_STATE_DIR` | `~/.vibelane/state` | Where the hooks and the server keep per-project state and the run journal |
+| `VIBELANE_JOURNAL` | on | `off` stops writing the local run journal used by `cost_report` |
+| `VIBELANE_TOOLS_DIR` | `~/.vibelane/tools` | Where `ui_check` puts Playwright and axe-core when the person agrees |
+| `VIBELANE_SEMGREP` | on if installed | `off` skips Semgrep even when it is installed |
+| `CLOUDFLARE_API_TOKEN` | — | Optional, for Cloudflare deploys without `wrangler login`. Set it in the environment, never in chat |
 
 ## Develop
 

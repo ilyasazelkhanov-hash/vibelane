@@ -147,10 +147,16 @@ test('security_scan finds secrets, masks them and knows git-ignored files', () =
     const r = await s.call('security_scan', { scan: ['secrets'] });
     const o = r.structuredContent;
     assert.equal(o.verdict, 'blocked');
-    const byFile = Object.fromEntries(o.secrets.findings.map((f) => [f.file, f]));
+    // Lines look like "high src/config.js:1 github-token ghp_…ab".
+    const byFile = Object.fromEntries(
+      o.parts.secrets.items.map((line) => {
+        const [severity, where, rule] = line.split(' ');
+        return [where.split(':')[0], { severity, rule, line }];
+      }),
+    );
     assert.equal(byFile['src/config.js'].rule, 'github-token');
     assert.equal(byFile['src/config.js'].severity, 'high');
-    assert.equal(byFile['.env'].can_reach_git, false);
+    assert.match(byFile['.env'].line, /\(git-ignored\)$/);
     assert.equal(byFile['.env'].severity, 'low');
     assert.equal(byFile['src/ok.js'], undefined, 'placeholders and env reads are not secrets');
     assert.ok(!JSON.stringify(r).includes(token), 'the secret value never leaves the server');
@@ -161,8 +167,8 @@ test('security_scan skips dependencies without a lock file and says why', () =>
   withProject({ 'index.js': 'console.log(1)\n' }, async (s) => {
     const o = (await s.call('security_scan')).structuredContent;
     assert.equal(o.verdict, 'ok');
-    assert.equal(o.dependencies.status, 'skipped');
-    assert.ok(o.dependencies.note);
+    assert.equal(o.parts.dependencies.status, 'skipped');
+    assert.ok(o.parts.dependencies.note);
   }));
 
 test('checkpoint needs git and says how to start', () =>
