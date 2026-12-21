@@ -2,7 +2,7 @@
 
 A free vibe-coding kit: an MCP server, skills and plugins that help an AI coding agent in Claude Code, OpenAI Codex and Google Antigravity take an app from idea to a working, checked and deployed result. Built for people who cannot program, too.
 
-> **Status: stage 0 of 6.** The repository skeleton, manifests for three platforms, verified platform facts and the first skill (`design`) are in place. There is no MCP server or installer yet, so there is nothing to install.
+> **Status: stage 1 of 6 (in review).** The MCP server with five tools works and is tested ([packages/server](packages/server/README.md)). It is not published yet and the plugins do not start it yet: that comes with the installer in stage 2. Nothing to install for now.
 
 [Русская версия](README.ru.md)
 
@@ -21,7 +21,7 @@ Seven steps on one path: spec → code navigation → fresh docs → checks → 
 | Stage | What | Status |
 |---|---|---|
 | 0 | Fact check, skeleton, manifests, CI | done |
-| 1 | MCP core: `start`, `run_checks`, `security_scan`, `docs_lookup`, `checkpoint` | — |
+| 1 | MCP core: `start`, `run_checks`, `security_scan`, `docs_lookup`, `checkpoint` | in review |
 | 2 | Skills, hooks, CLI `setup` / `doctor` / `connect` | — |
 | 3 | Security gate and deploy, templates | — |
 | 4 | Free integration profiles (including `design`) | — |

@@ -16,11 +16,15 @@
 | Детерминированный порядок — **MUST** для всех списков | ❌ | там же | На деле это SHOULD и только для `tools/list`. Всё равно делаем фиксированный порядок |
 | Sampling, Roots, Logging объявлены устаревшими; DCR устарел в пользу CIMD | ✅ | там же | Sampling не используем; вход — через CIMD |
 | TS SDK v2: пакеты `@modelcontextprotocol/server` и `@modelcontextprotocol/client`, реализует 2026-07-28 | ✅ | [typescript-sdk README](https://raw.githubusercontent.com/modelcontextprotocol/typescript-sdk/main/README.md) | Берём v2 |
-| v2 сам обслуживает клиентов 2025-11-25 (двойной режим) | ❓ | там же — не сказано | Проверить на этапе 1 тестом; при необходимости — адаптер |
+| v2 сам обслуживает клиентов 2025-11-25 (двойной режим) | ✅ | [protocol-versions](https://ts.sdk.modelcontextprotocol.io/v2/protocol-versions.html); проверено 21.12.2026 тестом `packages/server/test/server.test.mjs` (SDK 2.6.0): клиент в режиме `legacy` (рукопожатие `initialize`) и в режиме `auto` (2026-07-28) | `serveStdio` обслуживает обе версии, адаптер не нужен |
 | v1 (`@modelcontextprotocol/sdk`) получает исправления минимум 6 месяцев после выхода v2 (27.07.2026) | ✅ | там же | Поддержка v1 минимум до ~27.01.2027 |
 | Схемы v2 — Standard Schema (Zod v4, Valibot, ArkType); stdio: `@modelcontextprotocol/server/stdio` | ✅ | там же | Zod v4 |
-| Минимальная версия Node для v2 | ❓ | там же — не указана | Держим Node 22+ |
+| Минимальная версия Node для v2 — 20 (`engines.node` в 2.6.0) | ✅ | `npm view @modelcontextprotocol/server engines` (21.12.2026) | Держим Node 22+ |
 | Расширение Tasks: `io.modelcontextprotocol/tasks` в `capabilities.extensions`; методы `tasks/get`, `tasks/update`, `tasks/cancel`, уведомление `notifications/tasks` | ✅ | [Tasks](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/extensions/tasks/overview.mdx) | Долгие операции через Tasks, резерв — `job_id` |
+| В SDK v2 Tasks — экспериментальное расширение `@modelcontextprotocol/server/ext/tasks`; работает только с клиентом, который его объявил, и только на 2026-07-28 | ✅ | [servers/tasks](https://ts.sdk.modelcontextprotocol.io/v2/servers/tasks.html) | Этап 1: `run_checks` отдаёт `job_id` для опроса (работает везде); Tasks — когда хосты его объявят |
+| `McpServer` проверяет `structuredContent` по `outputSchema` перед отправкой; ошибки (`isError`) не проверяются | ✅ | [servers/tools](https://ts.sdk.modelcontextprotocol.io/v2/servers/tools) | Обёртка инструментов отдаёт ошибки с `next_step` |
+| Подсказки кэша задаются опцией `cacheHints` у `McpServer` (по умолчанию `ttlMs: 0`, `private`) | ✅ | типы SDK 2.6.0 (`ServerOptions.cacheHints`) | Для `tools/list` ставим 1 час, `private` |
+| Без `$schema` JSON Schema считается 2020-12 | ✅ | [changelog 2025-11-25](https://modelcontextprotocol.io/specification/2025-11-25/changelog) (SEP-1613: 2020-12 — диалект по умолчанию) | Убираем `$schema` из схем инструментов: −130 токенов стартового контекста |
 | Skills over MCP: статус Final; `skills/list`, `skills/get`, файлы через `resources/read`, схема URI `skill://` | ✅ | [Skills](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/extensions/skills/overview.mdx) | Раздаём навыки и файлами, и через расширение |
 | Skills over MCP поддерживают Claude Code и Claude (веб), но не Claude Desktop | ✅ | [client matrix](https://raw.githubusercontent.com/modelcontextprotocol/modelcontextprotocol/main/docs/extensions/client-matrix.mdx) | Файлы навыков обязательны |
 | Codex и Antigravity в матрице клиентов не значатся | ✅ | там же | Нельзя рассчитывать на расширения у них |
@@ -94,3 +98,19 @@
 2. Конфиги MCP и хуков у платформ разные по имени и месту: `.mcp.json` / `mcp.json` / `mcp_config.json`, `hooks/hooks.json` / `hooks.json`. Их генерирует один скрипт из одного источника, вручную их не правят.
 3. Для проектов пользователя (команда `setup`) навыки копируются в `.claude/skills/` и `.agents/skills/`: симлинки на Windows ненадёжны.
 4. GEMINI.md не создаём: Antigravity читает AGENTS.md.
+
+## Источники документации и уязвимостей (docs_lookup, security_scan)
+
+| Факт | Статус | Источник | Что это значит для нас |
+|---|---|---|---|
+| llms.txt лежит в корне сайта (`/llms.txt`) или в подпапке (`/docs/llms.txt`) | ✅ | [llmstxt.org](https://llmstxt.org/) | Пробуем `<сайт>/llms.txt`, `<корень>/llms.txt`, `<корень>/docs/llms.txt` |
+| `/llms-full.txt` — часть спецификации | ❓ | на llmstxt.org не упомянут | Не используем |
+| DeepWiki MCP: `https://mcp.deepwiki.com/mcp` (streamable HTTP), бесплатно и без ключа для публичных репозиториев; инструменты `read_wiki_structure`, `read_wiki_contents`, `ask_wiki_question` | ✅ | [docs.devin.ai](https://docs.devin.ai/work-with-devin/deepwiki-mcp) | Источник №2 |
+| Имена аргументов инструментов DeepWiki | ❓ | в документации нет | Читаем из `inputSchema` сервера во время работы; проверено вживую 21.12.2026 |
+| GitMCP: `https://gitmcp.io/{owner}/{repo}`, бесплатно; инструменты `fetch_<repo>_documentation`, `search_<repo>_documentation`; лицензия Apache-2.0 | ✅ | [gitmcp.io](https://gitmcp.io/), [README](https://github.com/idosal/git-mcp) | Источник №3 |
+| GitMCP отвечает по streamable HTTP (в README показан только SSE) | ✅ | проверено вживую 21.12.2026 (`honojs/hono` → найдено) | Работает через клиент SDK v2; источник отключается через `VIBELANE_DOCS_SOURCES` |
+| Context7 REST: `GET /api/v2/libs/search?libraryName=&query=`, `GET /api/v2/context?libraryId=&query=`; ключ в заголовке `Authorization: Bearer` | ✅ | [context7 api-guide](https://context7.com/docs/api-guide) | Только при `CONTEXT7_API_KEY`; ключ никогда не идёт в URL |
+| Context7 без ключа и его лимиты | ❓ | документация противоречит сама себе | Без ключа Context7 не вызываем |
+| OSV `POST https://api.osv.dev/v1/querybatch`: `{"queries":[{"package":{"name","ecosystem"},"version"}]}`; экосистема Python — `PyPI` (регистр важен); ключ в примерах не нужен | ✅ | [querybatch](https://google.github.io/osv.dev/post-v1-querybatch/) | Проверка закреплённых версий в `requirements.txt` |
+| Строка экосистемы npm в OSV | ❓ | на странице нет | Для npm используем `npm audit` |
+

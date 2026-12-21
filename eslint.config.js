@@ -1,8 +1,15 @@
 import js from '@eslint/js';
 import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+const safety = {
+  'no-eval': 'error',
+  'no-implied-eval': 'error',
+  'no-new-func': 'error',
+};
 
 export default [
-  { ignores: ['node_modules/', 'dist/', 'coverage/'] },
+  { ignores: ['**/node_modules/', '**/dist/', 'coverage/'] },
   js.configs.recommended,
   {
     files: ['**/*.{js,mjs}'],
@@ -11,10 +18,18 @@ export default [
       sourceType: 'module',
       globals: { ...globals.node },
     },
+    rules: safety,
+  },
+  ...tseslint.configs.recommended.map((c) => ({ ...c, files: ['**/*.ts'] })),
+  {
+    files: ['**/*.ts'],
+    languageOptions: { globals: { ...globals.node } },
     rules: {
-      'no-eval': 'error',
-      'no-implied-eval': 'error',
-      'no-new-func': 'error',
+      ...safety,
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
     },
   },
 ];
