@@ -1,6 +1,6 @@
 ---
 name: secure
-description: Use before publishing anything, and whenever the app gets sign-in, a database, payments, file uploads, personal data, or an API key. Runs security_scan and walks a short checklist of the holes that vibe-coded apps most often ship with.
+description: Use before publishing anything, and whenever the app gets sign-in, a database, payments, file uploads, personal data, or an API key. Runs security_scan (secrets, built files, risky code, row-level security, dependencies) and walks a short checklist of the holes that vibe-coded apps most often ship with.
 license: MIT
 metadata:
   ru: Безопасность перед публикацией и при работе с входом, базой, оплатой, личными данными и ключами. security_scan и короткий чек-лист.
@@ -13,9 +13,10 @@ Goal: no secrets in the code, no open doors in the data, no known-vulnerable pac
 
 ## 1. Scan
 
-1. Call `security_scan`. It looks for secrets in files and for known vulnerabilities in dependencies.
+1. Call `security_scan`. Its `parts`: `secrets` (files), `bundle` (built files the browser downloads), `code` (eval, shell and SQL built from strings, unsafe HTML, a secret key in browser code), `rls` (tables without row-level security, from the SQL migrations), `dependencies`. Each item reads "severity file:line rule …".
 2. `verdict: blocked` means do not publish. Fix every high finding first.
-3. For each secret finding, `can_reach_git` says whether it could end up in git. A secret that was ever committed or pushed counts as leaked.
+3. A secret line ending in "(git-ignored)" cannot reach git. Any other secret could; one that was ever committed or pushed counts as leaked.
+4. With Supabase, ask the person: "May I check, read-only, whether your tables can be read without signing in?" Only after a yes, call `security_scan` with `rls_probe: true`. It uses only the public key from `.env` and refuses to send a secret key.
 
 ## 2. Secrets
 

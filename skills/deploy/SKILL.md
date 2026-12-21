@@ -1,6 +1,6 @@
 ---
 name: deploy
-description: Use when the person wants the app online. Checks that verify, secure and review are done, picks a free hosting option, has the person set secrets in the host's dashboard, deploys a preview first, checks it against the acceptance criteria, and keeps a way back.
+description: Use when the person wants the app online. Checks that verify, secure and review are done, picks a free hosting option, publishes a preview with deploy_preview (which refuses when checks or the security scan are red and needs the person's yes), checks it with ui_check, and keeps a way back.
 license: MIT
 metadata:
   ru: Выкладка в интернет. Сначала verify, secure, review; бесплатный хостинг; секреты задаёт человек в панели хостинга; сначала превью, проверка по критериям, путь назад.
@@ -29,9 +29,9 @@ Match the app to the simplest free option that fits:
 
 | App | Typical free option |
 | --- | --- |
-| Static site (HTML, or a build that outputs files) | A static hosting service with a free tier |
-| Frontend + serverless functions | A platform that runs functions on a free tier |
-| Needs a database or sign-in | A hosted database service with a free tier, plus one of the above |
+| Static site (HTML, or a build that outputs files) | `deploy_preview` with `cloudflare` (Cloudflare Pages) or `github_pages` |
+| Frontend + serverless functions | A platform that runs functions on a free tier (by hand for now) |
+| Needs a database or sign-in | A hosted database with a free tier (the `templates/notes-supabase` template shows Supabase with RLS), plus one of the above |
 
 Rules:
 
@@ -47,10 +47,11 @@ Rules:
 
 ## 4. Preview, then production
 
-1. Build locally once more (`run_checks`). The build command and output folder must match what the host expects.
-2. Deploy a preview (most hosts create one per branch or per deploy). Share the preview link with the person.
-3. Check the preview against every acceptance criterion, in a real browser, including a phone-sized window. Check that sign-in and data work with the production settings.
-4. Only after the person agrees: promote or deploy to production.
+1. Build locally (`run_checks`). The output folder (`dist`, `build`…) must contain `index.html`.
+2. Call `deploy_preview` without a token. It runs the checks and `security_scan` on the project and the built folder. `refused`: read `gate`, fix, start again. Never work around it.
+3. `needs_confirmation`: show the person `plan` (where, which folder, free limits, any sign-in they must do in their own terminal) and ask. Only after a clear yes, call again with the same arguments and `confirm_token`. The token works once, for 15 minutes, and only if the files did not change.
+4. Open the address with `ui_check` (`url`, also with `mobile: true`) and check every acceptance criterion, including sign-in and data with the production settings.
+5. Production (Cloudflare `production: true`) only after the person agrees, the same way.
 5. Open the production address and repeat the main flow once.
 
 ## 5. A way back
@@ -60,4 +61,4 @@ Rules:
 
 ## 6. Tell the person
 
-The public address, where the settings and secrets live, how to roll back, what the free limits are, and what to watch (errors, usage). Keep it to a short list they can save.
+The public address, where the settings and secrets live, how to roll back, what the free limits are, and what to watch (errors, usage). `cost_report` shows past deploys and checks. Keep it to a short list they can save.

@@ -10,6 +10,8 @@ This file is the single source of instructions. `CLAUDE.md` only imports it. Do 
 - `.claude-plugin/`, `plugin.json` + `.codex-plugin/` + `.agents/plugins/`, `.antigravity-plugin/` — platform manifests. Name and version must match in all of them.
 - `packages/server/` — MCP server (TypeScript, SDK v2, stdio). Source in `src/`, tests in `test/` run against the built `dist/`. Tools are defined with `defineTool` in `src/tools/`; user-facing text lives in `src/i18n.ts`.
 - `packages/server/src/cli/` — the `vibelane` command (setup, doctor, connect, scan, uninstall); `src/hooks/` — agent and git hook scripts, generated into `hooks/` by `scripts/gen-platform.mjs`.
+- `packages/server/src/scan/` — code, built-file and RLS checks for `security_scan`; `src/deploy/` — Cloudflare Pages and GitHub Pages; `src/ui/` — on-demand Playwright and the local site server.
+- `templates/` — starter apps with sign-in and RLS; each has tests that fail when RLS or the public-key rule is broken.
 - `examples/reference-spec/` — the reference SPEC.md for the end-to-end test.
 - `scripts/validate.mjs` — checks manifests, skills and these instructions. `schemas/` holds copies of the official manifest schemas.
 - `docs/PLATFORM-FACTS.md` — verified platform facts with sources and dates. Read it before touching manifests or configs.
