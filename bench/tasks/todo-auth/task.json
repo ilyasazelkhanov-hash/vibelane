@@ -1,0 +1,5 @@
+{
+  "id": "todo-auth",
+  "title": "Shared todo list with sign-in (the reference app for beginners)",
+  "timeout_minutes": 40
+}
