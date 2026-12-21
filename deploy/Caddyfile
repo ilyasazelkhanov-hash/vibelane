@@ -1,0 +1,16 @@
+# Caddy gets and renews the HTTPS certificate itself. The domain must point to this server.
+{$DOMAIN} {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	reverse_proxy vibelane:8787 {
+		# long tool calls (checks, scans)
+		flush_interval -1
+		transport http {
+			read_timeout 10m
+			write_timeout 10m
+		}
+	}
+}

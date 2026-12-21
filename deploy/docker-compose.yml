@@ -1,0 +1,57 @@
+# vibelane team server (mode 3). Start: bash deploy/install.sh your.domain "First Person"
+# By hand: docker compose --env-file .env up -d --build   (from the deploy folder)
+services:
+  vibelane:
+    build:
+      context: ..
+      args:
+        WITH_BROWSER: '1'
+    command: ['serve']
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      PUBLIC_URL: https://${DOMAIN}
+      VIBELANE_TRUST_PROXY: '1'
+      PORT: '8787'
+      HOST: '0.0.0.0'
+      VIBELANE_CLI: 'deploy/people'
+    volumes:
+      - data:/data
+    # Checks and scans use CPU and memory: tune for your server.
+    cpus: ${CPU_LIMIT:-2}
+    mem_limit: ${MEMORY_LIMIT:-2g}
+    pids_limit: 512
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt: ['no-new-privileges:true']
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:8787/health').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ['80:80', '443:443']
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [vibelane]
+
+volumes:
+  data:
+  caddy_data:
+  caddy_config:
