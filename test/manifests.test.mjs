@@ -16,11 +16,16 @@ const COPY = [
   'skills',
   'AGENTS.md',
   'CLAUDE.md',
+  'server.json',
+  'mcpb',
+  'Dockerfile',
+  'packages/server/package.json',
 ];
 
 /** Copies the repo's plugin files into a temp folder so a test can break one thing at a time. */
 function sandbox(t) {
   const dir = mkdtempSync(join(tmpdir(), 'vibelane-'));
+  mkdirSync(join(dir, 'packages', 'server'), { recursive: true });
   for (const item of COPY) cpSync(join(ROOT, item), join(dir, item), { recursive: true });
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
@@ -159,4 +164,27 @@ test('a bin directory at the plugin root is rejected', (t) => {
 test('frontmatter parser handles CRLF, quotes and nested metadata', () => {
   const fm = parseFrontmatter('---\r\nname: "a-b"\r\nmetadata:\r\n  ru: Привет\r\n---\r\nbody');
   assert.deepEqual(fm, { name: 'a-b', metadata: { ru: 'Привет' } });
+});
+
+test('release files: the clean copy passes, and drift between them is caught', (t) => {
+  const dir = sandbox(t);
+  assert.deepEqual(
+    validateRepo(dir).errors.filter((e) => !e.startsWith('registry/')),
+    [],
+  );
+  editJson(dir, 'packages/server/package.json', (p) => {
+    p.mcpName = 'io.github.someone-else/vibelane';
+  });
+  editJson(dir, 'mcpb/manifest.json', (m) => {
+    m.version = '9.9.9';
+  });
+  editJson(dir, 'server.json', (s) => {
+    s.description = 'x'.repeat(101);
+  });
+  const { errors } = validateRepo(dir);
+  for (const part of ['mcpName', 'versions differ', 'server.json: /description'])
+    assert.ok(
+      errors.some((e) => e.includes(part)),
+      `${part}\n${errors.join('\n')}`,
+    );
 });

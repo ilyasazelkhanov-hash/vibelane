@@ -2,6 +2,25 @@
   "name": "vibelane",
   "version": "0.0.0",
   "description": "MCP server for vibe coding: runs checks, scans for security problems, finds fresh docs and makes checkpoints. Works in Claude Code, Codex and Antigravity.",
+  "mcpName": "io.github.ilyasazelkhanov-hash/vibelane",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "vibe-coding",
+    "security",
+    "claude-code",
+    "codex",
+    "antigravity"
+  ],
+  "homepage": "https://github.com/ilyasazelkhanov-hash/vibelane#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ilyasazelkhanov-hash/vibelane.git",
+    "directory": "packages/server"
+  },
+  "bugs": {
+    "url": "https://github.com/ilyasazelkhanov-hash/vibelane/issues"
+  },
   "license": "MIT",
   "type": "module",
   "engines": {
