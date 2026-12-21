@@ -3,14 +3,20 @@
     "id": "2026-12-21-deepseek-v4.1-flash-free",
     "agent": "opencode",
     "model": "opencode/deepseek-v4.1-flash-free",
-    "tasks": ["tip-calculator", "todo-auth"],
-    "arms": ["kit", "bare"],
+    "tasks": [
+      "tip-calculator",
+      "todo-auth"
+    ],
+    "arms": [
+      "kit",
+      "bare"
+    ],
     "k": 3,
     "os": "win32 x64",
     "node": "24.19.0",
     "vibelane_commit": "04eee95",
     "started": "2026-12-21T03:32:54.194Z",
-    "finished": "2026-12-21T13:10:54.923Z",
+    "finished": "2026-12-21T13:30:01.200Z",
     "command": "npm run bench -- --agent opencode --model opencode/deepseek-v4.1-flash-free --tasks tip-calculator,todo-auth --arms kit,bare --k 3",
     "kit": "npm pack of packages/server, installed outside the repository",
     "sessions": [
@@ -23,6 +29,11 @@
         "started": "2026-12-21T13:12:56.353Z",
         "finished": null,
         "vibelane_commit": "89dca82"
+      },
+      {
+        "started": "2026-12-21T13:25:23.678Z",
+        "finished": "2026-12-21T13:30:01.200Z",
+        "vibelane_commit": "52316d3"
       }
     ]
   },
@@ -387,7 +398,9 @@
       "scan": {
         "verdict": "issues",
         "high": 0,
-        "findings": ["medium public/app.js:147 generic-secret"]
+        "findings": [
+          "medium public/app.js:147 generic-secret"
+        ]
       },
       "files_changed": 13,
       "passed": true,
@@ -1522,6 +1535,72 @@
         "last_text": "wser walkthrough verified sign-up, adding an XSS payload as plain text, toggling done, deleting, and signing out with no console errors.\n- Security scan passes (`ok`).\n- Fresh-context review found no spec mismatches, bugs, or security issues.\n\nTo run it: `npm start` and open `http://localhost:3000`."
       },
       "note": ""
+    },
+    {
+      "task": "tip-calculator",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 6,
+        "passed": 6,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "92ms)\n✔ rounding never goes down, even when the share ends in a fraction of a cent (0.2824ms)\n✔ exact amounts are not bumped up by a whole cent by floating point noise (0.3071ms)\n✔ a zero tip leaves the bill untouched per person (0.2613ms)\n✔ a larger group splits the same total into smaller shares (0.4495ms)\n✔ people below 1 always throws, whatever the bill (0.5273ms)\n✔ a negative bill always throws, whatever the group size (0.606ms)\n✔ numeric strings from form inputs work like numbers (0.2493ms)\nℹ tests 13\nℹ suites 0\nℹ pass 13\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 223.026\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 6,
+      "passed": true,
+      "minutes": 4.32885,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-21T13:30:00.926Z",
+      "usage": {
+        "tokens_input": 83749,
+        "tokens_output": 12677,
+        "tokens_reasoning": 5895,
+        "tokens_cache_read": 903680,
+        "tokens_total": 102321,
+        "cost_usd": 0,
+        "steps": 38,
+        "tool_calls": 41,
+        "kit_tool_calls": 17,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "code_map": 1,
+          "plan_tasks": 6,
+          "checkpoint": 3,
+          "ui_check": 2,
+          "run_checks": 1,
+          "security_scan": 1,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 6,
+          "execute": 13,
+          "shell": 10,
+          "write": 6,
+          "edit": 6
+        },
+        "last_text": "not by double-clicking the file — browsers refuse to load ES modules from `file://`.\n- Amounts are shown without a currency symbol, since currencies are out of scope.\n- The browser check tool needed Playwright; it was downloaded into the external temp `.vibelane` tools folder, not into this project."
+      },
+      "note": ""
     }
   ],
   "summary": [
@@ -1529,20 +1608,20 @@
       "task": "tip-calculator",
       "arm": "kit",
       "left_out": 5,
-      "runs": 2,
-      "passed": 2,
+      "runs": 3,
+      "passed": 3,
       "pass_at_1": 1,
       "pass_hat_k": 1,
-      "k": 2,
+      "k": 3,
       "acceptance_rate": 1,
       "security_tests_failed": 0,
       "scanner_high": 0,
       "own_tests_pass_rate": 1,
-      "tokens_median": 109064,
+      "tokens_median": 102321,
       "cost_usd_total": 0,
-      "minutes_median": 7.428958333333333,
+      "minutes_median": 4.32885,
       "interventions_total": 0,
-      "kit_tool_calls_median": 15,
+      "kit_tool_calls_median": 17,
       "timeouts": 0
     },
     {

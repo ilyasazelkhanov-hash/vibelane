@@ -4,3 +4,4 @@ schemas/
 package-lock.json
 *.md
 hooks/scripts/
+bench/results/

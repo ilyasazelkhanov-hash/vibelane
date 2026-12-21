@@ -31,6 +31,27 @@ Needs: Node.js 22+, git, and [opencode](https://github.com/anomalyco/opencode) (
 
 Arms alternate inside each round, so a slow hour or a model change hits both arms alike.
 
+## First run (21.12.2026)
+
+Full table: [results/2026-12-21-deepseek-v4.1-flash-free.md](results/2026-12-21-deepseek-v4.1-flash-free.md). opencode 2.2.0 with `opencode/deepseek-v4.1-flash-free`, Windows 10, Node 24, 3 runs per task and arm. All 12 runs count; no run touched the bench repository.
+
+| | with the kit | without |
+|---|---|---|
+| Runs that passed every hidden test | 6 of 6 | 6 of 6 |
+| Hidden security tests failed | 0 | 0 |
+| Tokens, all six runs | 906,262 | 387,987 |
+| Minutes, all six runs | 48.6 | 24.5 |
+| vibelane tool calls per run (median) | 15–17 | 0 |
+| Cost | $0 (free model) | $0 |
+
+What this says, and what it does not:
+
+- **On these two tasks the kit made no difference to the result**, and it cost about 2.3 times the tokens and twice the time. The model gets both tasks right without help, so the bench cannot show a gain here. The kit's extra steps (plan, checks, browser check, security scan, checkpoints, review) are what costs the tokens.
+- **The kit was used as intended**: in every kit run the agent called `start`, `spec_check`, `plan_tasks`, `run_checks`, `security_scan` and others on its own, with only AGENTS.md and the skills to tell it.
+- **Small sample**: 3 runs per arm. "6 of 6" against "6 of 6" does not prove the two arms are equal on harder work.
+- **15 more attempts were left out** because OpenCode Zen's free usage limit refused them (HTTP 429, about an hour's wait each time). Every left-out attempt is listed in the full table with its reason. The run took 10 hours, most of it waiting.
+- Next: tasks where an agent usually goes wrong without help (row-level security, secrets in built files, publishing with red checks), so the bench can tell whether the kit pays for its tokens.
+
 ## Tasks
 
 | Task | What it checks |

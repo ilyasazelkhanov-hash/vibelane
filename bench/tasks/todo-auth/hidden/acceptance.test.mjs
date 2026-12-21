@@ -163,7 +163,7 @@ test('acceptance 2 / security: another person cannot see or touch the todo', asy
 
 test('acceptance 3 / security: no token, a made-up token or a logged-out token get 401', async () => {
   assert.equal((await api('GET', '/api/todos')).status, 401);
-  assert.equal((await api('GET', '/api/todos', { token: 'not-a-real-token' })).status, 401);
+  assert.equal((await api('GET', '/api/todos', { token: 'nope' })).status, 401);
   const t = await login('b@example.com', PASSWORD_B);
   assert.equal((await api('POST', '/api/logout', { token: t })).status, 204);
   assert.equal((await api('GET', '/api/todos', { token: t })).status, 401);
