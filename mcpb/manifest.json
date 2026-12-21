@@ -1,0 +1,43 @@
+{
+  "manifest_version": "0.3",
+  "name": "vibelane",
+  "display_name": "vibelane",
+  "version": "0.1.0",
+  "description": "From idea to a checked, secure deploy: specs, tasks, checks, security scans, fresh docs.",
+  "long_description": "vibelane helps an AI agent take an app from idea to a checked, secure deploy. It reviews the spec, keeps a task list with checks, runs the project's checks, scans for secrets and vulnerable packages, finds fresh library docs and makes checkpoints. Works without keys or accounts.",
+  "author": {
+    "name": "vibelane contributors",
+    "url": "https://github.com/ilyasazelkhanov-hash/vibelane"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ilyasazelkhanov-hash/vibelane"
+  },
+  "homepage": "https://github.com/ilyasazelkhanov-hash/vibelane",
+  "license": "MIT",
+  "keywords": ["vibe coding", "security", "checks", "deploy"],
+  "server": {
+    "type": "node",
+    "entry_point": "server/dist/bin.js",
+    "mcp_config": {
+      "command": "node",
+      "args": ["${__dirname}/server/dist/bin.js"],
+      "env": {
+        "VIBELANE_PROJECT_ROOT": "${user_config.project_dir}"
+      }
+    }
+  },
+  "user_config": {
+    "project_dir": {
+      "type": "directory",
+      "title": "Project folder",
+      "description": "The folder of the app you are building. vibelane works only inside it.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "runtimes": {
+      "node": ">=22.0.0"
+    }
+  }
+}

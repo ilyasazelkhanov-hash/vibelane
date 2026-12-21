@@ -1,0 +1,211 @@
+name: release
+
+# One workflow for every distribution channel (sources and dates: docs/PLATFORM-FACTS.md, "Release").
+# On a pull request it builds everything and runs the smoke tests, but publishes nothing.
+# On a tag vX.Y.Z it publishes, in order: Docker image to GHCR → npm with provenance → the MCP Registry
+# entry (server.json) → a GitHub Release with the MCPB bundle for Claude Desktop.
+# Before tagging: node scripts/set-version.mjs X.Y.Z, commit, then push the tag vX.Y.Z.
+# Needs one secret for publishing: NPM_TOKEN (an npm automation token). GHCR and the MCP Registry
+# use the workflow's own GitHub identity, so they need no keys.
+
+on:
+  push:
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  IMAGE: ghcr.io/${{ github.repository_owner }}/vibelane
+  MCP_PUBLISHER_VERSION: v1.8.41
+  # sha256 of mcp-publisher_linux_amd64.tar.gz from registry_1.8.41_checksums.txt (release of 2026-12-19)
+  MCP_PUBLISHER_SHA256: 19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821
+
+jobs:
+  package:
+    name: npm package, MCPB bundle and remote server
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - name: Version
+        id: version
+        run: |
+          v=$(node -p "require('./packages/server/package.json').version")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $v. Run: node scripts/set-version.mjs ${GITHUB_REF_NAME#v} — commit — tag again."
+            exit 1
+          fi
+      - run: npm run build
+      - run: npm run validate
+      - name: Pack the npm package
+        run: mkdir -p build && npm pack -w packages/server --pack-destination build
+      - name: 'Smoke: install the package and start it'
+        run: |
+          npm install -g "./build/vibelane-${{ steps.version.outputs.version }}.tgz"
+          test "$(vibelane --version)" = "${{ steps.version.outputs.version }}"
+          vibelane --help > /dev/null
+          node scripts/smoke-stdio.mjs vibelane
+      - name: 'Smoke: MCPB bundle (validate, pack, start)'
+        run: |
+          node scripts/build-mcpb.mjs
+          node scripts/smoke-stdio.mjs node build/mcpb/server/dist/bin.js
+      - name: 'Smoke: remote server bundles for Cloudflare Workers'
+        working-directory: packages/worker
+        run: |
+          node --test test/worker.test.mjs
+          npx -y wrangler@4.176.1 deploy --dry-run --outdir ../../build/worker
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: packages
+          path: |
+            build/vibelane-*.tgz
+            build/vibelane-*.mcpb
+          if-no-files-found: error
+
+  image:
+    name: Docker image
+    runs-on: ubuntu-latest
+    needs: package
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build for the smoke test
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: vibelane:smoke
+      - name: 'Smoke: stdio server in the container'
+        run: |
+          test "$(docker run --rm vibelane:smoke --version)" = "${{ needs.package.outputs.version }}"
+          docker inspect vibelane:smoke --format '{{ index .Config.Labels "io.modelcontextprotocol.server.name" }}' | grep -qx 'io.github.ilyasazelkhanov-hash/vibelane'
+          test "$(docker inspect vibelane:smoke --format '{{ .Config.User }}')" = app
+          node scripts/smoke-stdio.mjs docker run -i --rm --read-only --tmpfs /tmp vibelane:smoke
+      - name: 'Smoke: team server in the container (read-only, no root)'
+        run: |
+          docker volume create vibelane-smoke
+          docker run -d --name team --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges:true \
+            -v vibelane-smoke:/data -e PUBLIC_URL=https://team.example.com -p 8787:8787 vibelane:smoke serve
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8787/health && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8787/.well-known/oauth-authorization-server | grep -q '"code_challenge_methods_supported":\["S256"\]'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -X POST http://127.0.0.1:8787/mcp)" = 401
+          docker exec team vibelane people add "Smoke Test" | grep -q 'VL-'
+          docker logs team
+          docker rm -f team
+      - name: Log in to GHCR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Push to GHCR
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ env.IMAGE }}:${{ needs.package.outputs.version }}
+            ${{ env.IMAGE }}:latest
+
+  npm:
+    name: Publish to npm
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package, image]
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write # npm provenance
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: build
+      - name: Check that the npm token is set
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The NPM_TOKEN secret is not set, so npm and the MCP Registry are skipped. Create an npm Automation token and add it in Settings → Secrets and variables → Actions → NPM_TOKEN, then re-run this job. Steps: docs/RELEASE.md"
+            exit 1
+          fi
+      - name: Publish with provenance
+        run: npm publish "./build/vibelane-${{ needs.package.outputs.version }}.tgz" --provenance --access public
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+  registry:
+    name: Publish to the MCP Registry
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [package, npm]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # mcp-publisher login github-oidc
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Wait until npm serves the new version
+        run: |
+          for i in $(seq 1 30); do
+            npm view "vibelane@${{ needs.package.outputs.version }}" version && exit 0
+            sleep 10
+          done
+          echo "::error::npm does not show vibelane@${{ needs.package.outputs.version }} after 5 minutes"; exit 1
+      - name: Install mcp-publisher (checksum pinned)
+        run: |
+          curl -fsSL -o mcp-publisher.tar.gz \
+            "https://github.com/modelcontextprotocol/registry/releases/download/${MCP_PUBLISHER_VERSION}/mcp-publisher_linux_amd64.tar.gz"
+          echo "${MCP_PUBLISHER_SHA256}  mcp-publisher.tar.gz" | sha256sum -c -
+          tar -xzf mcp-publisher.tar.gz mcp-publisher
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish
+
+  github-release:
+    name: GitHub Release with the MCPB bundle
+    if: startsWith(github.ref, 'refs/tags/v')
+    # Does not wait for npm: the bundle carries its own dependencies, so it ships even when npm is not set up yet.
+    needs: [package, image]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: packages
+          path: build
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" build/vibelane-*.mcpb build/vibelane-*.tgz \
+            --repo "$GITHUB_REPOSITORY" --title "vibelane $GITHUB_REF_NAME" --generate-notes \
+            --notes "Claude Desktop: download vibelane-${{ needs.package.outputs.version }}.mcpb and open it. Everything else: npx -y vibelane setup"

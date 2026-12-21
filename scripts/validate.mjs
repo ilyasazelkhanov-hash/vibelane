@@ -4,6 +4,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
+import Ajv07 from 'ajv';
 
 const HERE = fileURLToPath(new URL('.', import.meta.url));
 const SCHEMAS = resolve(HERE, '..', 'schemas');
@@ -119,6 +120,69 @@ export function checkRegistry(root, ajv, errors) {
     if (free !== null && !free.includes(`\`${p.id}\``))
       errors.push(`docs/FREE-SERVICES.md: profile \`${p.id}\` is not described`);
   }
+}
+
+/** Release files: server.json (MCP Registry), the MCPB manifest, npm metadata and the Docker label agree. */
+export function checkRelease(root, errors) {
+  const read = (rel) => {
+    const file = join(root, rel);
+    if (!existsSync(file)) {
+      errors.push(`${rel}: file is missing`);
+      return null;
+    }
+    try {
+      return rel.endsWith('.json')
+        ? JSON.parse(readFileSync(file, 'utf8'))
+        : readFileSync(file, 'utf8');
+    } catch (e) {
+      errors.push(`${rel}: invalid JSON (${e.message})`);
+      return null;
+    }
+  };
+  const server = read('server.json');
+  const pkg = read('packages/server/package.json');
+  const mcpb = read('mcpb/manifest.json');
+  const docker = read('Dockerfile');
+  const plugin = read('.claude-plugin/plugin.json');
+  if (!server || !pkg || !mcpb || docker === null) return;
+  const ajv = new Ajv07({ strict: false, allErrors: true, validateFormats: false });
+  const validate = ajv.compile(loadSchema('server.2025-12-11.schema.json'));
+  if (!validate(server))
+    for (const err of validate.errors ?? [])
+      errors.push(`server.json: ${err.instancePath || '/'} ${err.message}`);
+  if (pkg.mcpName !== server.name)
+    errors.push(
+      `packages/server/package.json: mcpName "${pkg.mcpName}" must equal server.json name "${server.name}"`,
+    );
+  if (!docker.includes(`io.modelcontextprotocol.server.name="${server.name}"`))
+    errors.push(`Dockerfile: LABEL io.modelcontextprotocol.server.name must be "${server.name}"`);
+  const versions = {
+    'packages/server/package.json': pkg.version,
+    'server.json': server.version,
+    'mcpb/manifest.json': mcpb.version,
+    '.claude-plugin/plugin.json': plugin?.version,
+  };
+  for (const p of server.packages ?? []) {
+    if (p.registryType === 'npm') {
+      versions['server.json npm package'] = p.version;
+      if (p.identifier !== pkg.name)
+        errors.push(`server.json: npm identifier must be "${pkg.name}"`);
+    }
+    if (p.registryType === 'oci')
+      versions['server.json oci tag'] = String(p.identifier).split(':').pop();
+  }
+  if (new Set(Object.values(versions)).size > 1)
+    errors.push(
+      `versions differ: ${Object.entries(versions)
+        .map(([k, v]) => `${k}=${v}`)
+        .join(', ')}`,
+    );
+  for (const key of ['manifest_version', 'name', 'version', 'description'])
+    if (typeof mcpb[key] !== 'string') errors.push(`mcpb/manifest.json: ${key} is required`);
+  if (typeof mcpb.author?.name !== 'string')
+    errors.push('mcpb/manifest.json: author.name is required');
+  if (mcpb.server?.type !== 'node' || typeof mcpb.server?.entry_point !== 'string')
+    errors.push('mcpb/manifest.json: server must be type node with an entry_point');
 }
 
 export function validateRepo(root) {
@@ -293,6 +357,8 @@ export function validateRepo(root) {
   } else if (read('CLAUDE.md').trim() !== '@AGENTS.md') {
     errors.push('CLAUDE.md: must contain exactly one line "@AGENTS.md"');
   }
+
+  checkRelease(root, errors);
 
   return { errors, warnings, skills: skillDirs.length };
 }

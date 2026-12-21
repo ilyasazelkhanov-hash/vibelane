@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Who may use the team server.
+#
+#   deploy/people add "Name"            add a person and get a one-time invite code
+#   deploy/people invite "Name"         a new code (second app, reinstall)
+#   deploy/people list                  who is connected
+#   deploy/people remove "Name"         close access at once
+#   deploy/people restore "Name"        give access back (--days 30 for a term)
+#   deploy/people delete "Name"         take off the list (after remove)
+set -euo pipefail
+cd "$(dirname "$0")"
+if [ $# -eq 0 ]; then sed -n '2,9p' people | sed 's/^# \{0,1\}//'; exit 0; fi
+[ -f .env ] || { echo "✗ No deploy/.env yet. Run first: bash deploy/install.sh your.domain / Нет deploy/.env: сначала bash deploy/install.sh ваш-домен" >&2; exit 1; }
+docker info >/dev/null 2>&1 || { echo "✗ No access to Docker. Run with sudo: sudo deploy/people $* / Нет доступа к Docker: запустите через sudo" >&2; exit 1; }
+[ -n "$(docker compose --env-file .env ps --status running -q vibelane 2>/dev/null)" ] || { echo "✗ The server is not running: bash deploy/install.sh / Сервер не запущен: bash deploy/install.sh" >&2; exit 1; }
+exec docker compose --env-file .env exec -T vibelane vibelane people "$@"

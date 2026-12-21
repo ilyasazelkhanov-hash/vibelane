@@ -6,9 +6,18 @@ import { doctor } from './doctor.js';
 import { parseArgs } from './io.js';
 import { m, setLang } from './messages.js';
 import { scan } from './scan.js';
+import { people, serve } from './team.js';
 import { PLATFORMS, setup, uninstall } from './setup.js';
 
-export const COMMANDS = ['setup', 'doctor', 'connect', 'scan', 'uninstall'] as const;
+export const COMMANDS = [
+  'setup',
+  'doctor',
+  'connect',
+  'scan',
+  'uninstall',
+  'serve',
+  'people',
+] as const;
 
 export async function runCli(argv: string[]): Promise<number> {
   const args = parseArgs(argv);
@@ -52,6 +61,10 @@ export async function runCli(argv: string[]): Promise<number> {
               : undefined,
           project: typeof args.flags.project === 'string' ? args.flags.project : undefined,
         });
+      case 'serve':
+        return await serve(args.flags);
+      case 'people':
+        return await people(args._.slice(1), args.flags);
       case 'help':
         console.log(m('help', { version: VERSION }));
         return 0;
