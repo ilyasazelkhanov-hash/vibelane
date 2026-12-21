@@ -12,6 +12,11 @@ export function markdown(result) {
     `- Machine: ${meta.os}, Node ${meta.node}; vibelane ${meta.vibelane_commit}`,
     `- Tasks: ${meta.tasks.join(', ')}; arms: ${meta.arms.join(', ')}; runs per task and arm: ${meta.k}`,
     `- Started ${meta.started}, finished ${meta.finished ?? 'not yet'}`,
+    ...((meta.sessions ?? []).some((s) => s.started !== meta.started)
+      ? [
+          `- Continued with --resume: ${meta.sessions.map((s) => `${s.started} → ${s.finished ?? 'not finished'} (vibelane ${s.vibelane_commit})`).join('; ')}`,
+        ]
+      : []),
     `- Repeat: \`${meta.command}\``,
     '',
     '| Task | Arm | Runs | pass@1 | pass^k | Acceptance tests | Security tests failed (mean) | Scanner high (mean) | Own tests green | Tokens (median) | Cost | Minutes (median) | Human needed | vibelane calls (median) | Timeouts | Left out |',

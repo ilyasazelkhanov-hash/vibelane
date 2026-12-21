@@ -161,7 +161,7 @@ export async function runBench(o, log = console.log, { wait = sleep } = {}) {
       log,
       variant: o.variant,
     });
-    const g = await grade(task, ws);
+    const g = await grade(task, ws, { kitDir: kit?.dir });
     const contaminated = (run.usage.repo_access ?? 0) > 0;
     const limited = run.provider_limit ?? null;
     const notStarted = !limited && run.exit_code && !(run.usage.tokens_total > 0);

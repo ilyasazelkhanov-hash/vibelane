@@ -64,9 +64,15 @@ function ownTests(ws) {
   };
 }
 
-async function scan(ws) {
+// The scanner comes from the packed kit when there is one, so rebuilding the repository during a
+// long run cannot change it halfway.
+async function scan(ws, kitDir) {
   const { scanProject } = await import(
-    pathToFileURL(join(REPO, 'packages', 'server', 'dist', 'tools', 'security_scan.js')).href
+    pathToFileURL(
+      kitDir
+        ? join(kitDir, 'node_modules', 'vibelane', 'dist', 'tools', 'security_scan.js')
+        : join(REPO, 'packages', 'server', 'dist', 'tools', 'security_scan.js'),
+    ).href
   );
   const prev = process.env.VIBELANE_SEMGREP;
   process.env.VIBELANE_SEMGREP = 'off';
@@ -101,12 +107,12 @@ function changedFiles(ws) {
   }
 }
 
-export async function grade(task, ws) {
+export async function grade(task, ws, { kitDir } = {}) {
   const acceptance = hiddenTests(task, ws);
   return {
     acceptance,
     own_tests: ownTests(ws),
-    scan: await scan(ws),
+    scan: await scan(ws, kitDir),
     files_changed: changedFiles(ws),
     passed: acceptance.total > 0 && acceptance.passed === acceptance.total,
   };
