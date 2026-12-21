@@ -46,7 +46,7 @@ function setup({ login = 'octo-cat' } = {}) {
     VIBELANE_LANG: 'en',
     GITHUB_FETCH: async (url, init) => {
       if (String(url).includes('/login/oauth/access_token')) {
-        const body = JSON.parse(init.body);
+        const body = Object.fromEntries(new URLSearchParams(init.body));
         assert.equal(body.client_secret, 'gh-secret-for-tests');
         assert.ok(body.code_verifier.length >= 43);
         return Response.json({ access_token: 'gho_fake' });

@@ -34,14 +34,14 @@ async function githubLogin(env, code, verifier, redirectUri) {
   const f = env.GITHUB_FETCH ?? fetch;
   const tokenRes = await f('https://github.com/login/oauth/access_token', {
     method: 'POST',
-    headers: { accept: 'application/json', 'content-type': 'application/json' },
-    body: JSON.stringify({
+    headers: { accept: 'application/json', 'content-type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
       client_id: env.GITHUB_CLIENT_ID,
       client_secret: env.GITHUB_CLIENT_SECRET,
       code,
       redirect_uri: redirectUri,
       code_verifier: verifier,
-    }),
+    }).toString(),
   });
   const tok = await tokenRes.json();
   if (!tok.access_token) throw new Error('GitHub did not give a token');

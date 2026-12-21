@@ -13,7 +13,7 @@ export const INSTRUCTIONS =
 
 const p = (lang, ru, en) => (lang === 'ru' ? ru : en);
 
-/** Fetcher for docs: plain fetch. On Workers, global_fetch_strictly_public refuses private addresses. */
+/** Fetcher for docs: plain fetch. Cloudflare blocks private and loopback addresses for Workers. */
 export function workerFetcher(fetchImpl = fetch) {
   return async (url, opts = {}) => {
     const u = new URL(url);

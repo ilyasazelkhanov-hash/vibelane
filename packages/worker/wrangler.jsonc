@@ -5,8 +5,9 @@
   "name": "vibelane",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
-  // nodejs_compat: the MCP SDK needs it. global_fetch_strictly_public: fetch never reaches private addresses
-  // (protects docs_lookup and client metadata documents from SSRF; the OAuth library requires it for CIMD).
+  // nodejs_compat: the MCP SDK needs it. global_fetch_strictly_public: the OAuth library requires it for client
+  // metadata documents (CIMD); fetch goes out as from the public Internet. Cloudflare's edge blocks private and
+  // loopback addresses for every Worker anyway (docs/PLATFORM-FACTS.md).
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "kv_namespaces": [
     // Tokens and grants of the OAuth library. Create: npx wrangler kv namespace create OAUTH_KV

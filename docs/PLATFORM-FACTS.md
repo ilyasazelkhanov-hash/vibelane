@@ -118,7 +118,7 @@
 | Antigravity: рабочая папка хука плагина | ❓ | пример в документации для хуков проекта — `./scripts/lint.sh` | Путь от корня; проверить вживую |
 | Antigravity на Windows: `cmd.exe` не запускает `./script.sh`, нужен `node ./script.js` | ✅ | там же | Все хуки — `node …mjs` |
 | VS Code: `code --add-mcp '{"name":…,"type":"stdio","command":…,"args":[…]}'`; свой `mcp.json` с ключом `servers` | ✅* | [mcp-servers](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) | `connect vscode` печатает команду, сам не пишет |
-| VS Code: ссылка установки `vscode:mcp/install?…` | ❓ | на страницах не найдено | Не используем |
+| VS Code: ссылка установки `vscode:mcp/install?…` | ✅ с этапа 6 | см. раздел «Выпуск» ниже | Кнопка в README |
 | Cursor: формат ссылки установки и `mcp.json` | ❓ | страница документации перенаправляет на другой сайт | `connect cursor` печатает JSON с пометкой «не проверено», сам не пишет |
 
 ## Главные выводы для архитектуры
@@ -213,3 +213,25 @@
 | Командные инструменты Claude Code, Codex и Gemini без учётной записи не запускаются; на этой машине их нет | ✅ | `where claude codex gemini` (пусто) | Замер на этих агентах не делали |
 | opencode берёт папку проекта из переменной `PWD`, если она задана, а не из рабочей папки процесса. Запуск из Git Bash с `cwd` в другой папке открыл проект в той папке, откуда запускали | ✅ | лог opencode (`location services booted directory=…`) в пилотном прогоне 21.12.2026 | Стенд ставит `PWD` в папку прогона и убирает из окружения всё, что указывает на репозиторий |
 | opencode 2.2 вызывает MCP-инструменты кодом внутри своего инструмента `execute` (`await tools.vibelane.start()`), а инструменты ищет через `search({namespace})` | ✅ | база сессии пилотного прогона 21.12.2026; в логе `mcp connected server=vibelane tools=12` | Стенд считает вызовы vibelane по коду `execute` |
+
+## Выпуск, удалённый и командный режимы (этап 6, проверено 21.12.2026)
+
+| Факт | Статус | Источник | Что делаем |
+|---|---|---|---|
+| MCP Registry: `server.json` по схеме `https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json` (новее не нашли: индекс `/schemas/` отвечает 404); `description` до 100 символов; имя `io.github.<владелец>/<имя>` | ✅ | схема скачана в `schemas/server.2025-12-11.schema.json`; [publish docs](https://github.com/modelcontextprotocol/registry/tree/main/docs) | `server.json` в корне, `validate` сверяет его со схемой |
+| npm-пакет подтверждается полем `mcpName` в package.json, равным имени в `server.json`; npm публикуется раньше записи в реестре | ✅ | там же | `mcpName` в `packages/server/package.json`; в `release.yml` реестр ждёт, пока npm покажет версию |
+| Публикация из GitHub Actions: `permissions: id-token: write`, `mcp-publisher login github-oidc`, `mcp-publisher publish` | ✅ | там же | Без ключей |
+| mcp-publisher v1.8.41 (19.12.2026), файл `mcp-publisher_linux_amd64.tar.gz`, суммы в `registry_1.8.41_checksums.txt` | ✅ | [releases](https://github.com/modelcontextprotocol/registry/releases/tag/v1.8.41) | Версия и sha256 закреплены в `release.yml` |
+| OCI-пакет: `identifier` вида `ghcr.io/владелец/имя:тег`; владение — метка `io.modelcontextprotocol.server.name` | ✅* | publish docs | *Документация называет это и «annotation», и показывает `LABEL` в Dockerfile; ставим `LABEL` |
+| MCPB: `manifest_version` "0.3", обязательны `name`, `version`, `description`, `author.name`, `server {type, entry_point, mcp_config}`; `node_modules` кладутся в архив; CLI `mcpb validate` и `mcpb pack` | ✅ | [MANIFEST.md](https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md), [README](https://github.com/modelcontextprotocol/mcpb) | `mcpb/manifest.json`, `scripts/build-mcpb.mjs`; живая сборка: 3,6 МБ, `validate` проходит |
+| npm `@anthropic-ai/mcpb` 2.1.2, MIT | ✅ | registry | Не зависимость: `npx` в сборке |
+| VS Code: ссылка `vscode:mcp/install?<encodeURIComponent(JSON {name, command, args})>`, для веба — `https://vscode.dev/redirect?url=<ссылка>` | ✅ | [VS Code MCP](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) (страница от 15.12.2026) | Кнопка в README |
+| Cursor: `cursor://anysphere.cursor-deeplink/mcp/install?name=<имя>&config=<base64 JSON>` | ⚠️ частично | cursor.com/docs отвечает 308 на другой сайт; формат взят из копии docs.cursor.com в Context7; в примере JSON обёрнут в имя сервера, внутренний формат не подтверждён | Кнопка с внутренним `{command, args}`; рядом — ручная настройка |
+| Docker MCP Catalog: репозиторий `docker/mcp-registry` переведён в архив 16.12.2026, только чтение; обязательная OCI-метка там не описана | ✅ | [github.com/docker/mcp-registry](https://github.com/docker/mcp-registry) | Заявку подать нельзя; образ в GHCR с меткой MCP Registry и OCI-метками |
+| Workers Free: 10 мс процессорного времени на запрос; ожидание сети и KV не считается; при превышении — ошибка 1102; размер Worker до 64 МиБ без сжатия | ✅ | [limits](https://developers.cloudflare.com/workers/platform/limits/) | Только лёгкие инструменты; сборка 1 МиБ |
+| Cloudflare блокирует исходящие `fetch()` на частные, loopback и link-local адреса у всех Workers; `global_fetch_strictly_public` отправляет запросы как из публичного интернета | ✅ | [compatibility flags](https://developers.cloudflare.com/workers/configuration/compatibility-flags/) | Флаг включён: его требует библиотека OAuth для CIMD |
+| `@cloudflare/workers-oauth-provider` 1.5.0, MIT, ~1,6 млн скачиваний в неделю, выпуск 17.12.2026; KV `OAUTH_KV`; CIMD — `clientIdMetadataDocumentEnabled` и флаг выше; помощники `parseAuthRequest`, `describeConsent`, `beginConsent`, `approveConsent`, `beginUpstream`, `finishUpstream`, `completeAuthorization` | ✅ | README и `docs/` пакета | Режим 2; тесты гоняют настоящую библиотеку в Node |
+| `completeAuthorization`: `userId` без двоеточия | ✅ | ошибка библиотеки в тесте: «userId must be a non-empty string without ":"» | `github-<id>` |
+| Вход через GitHub: `https://github.com/login/oauth/authorize` с PKCE (`code_challenge`, S256), обмен кода — `POST https://github.com/login/oauth/access_token` с `code_verifier`, логин — `GET https://api.github.com/user` | ✅ | [authorizing OAuth apps](https://docs.github.com/en/apps/oauth-apps/building-oauth-apps/authorizing-oauth-apps): `code_challenge` (S256) и `code_verifier` «strongly recommended» | Так и делаем; в тестах GitHub подменён, живой вход не проверялся |
+| wrangler 4.176.1 `deploy --dry-run` собирает Worker без входа: 1027 КиБ, gzip 214 КиБ | ✅ | живой запуск | Смоук-тест в `release.yml` |
+| Реальная выкладка Worker, вход через GitHub, публикация в npm, реестр, GHCR | ❓ | нужны аккаунты владельца | Шаги в `docs/REMOTE.md`, `docs/RELEASE.md` |
