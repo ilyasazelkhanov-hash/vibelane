@@ -1,4 +1,5 @@
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
+import { assertOnline } from './net.js';
 
 export interface RemoteTool {
   name: string;
@@ -15,6 +16,7 @@ export type RemoteMcpConnector = (url: string, timeoutMs: number) => Promise<Rem
 
 /** Connects to a fixed, public remote MCP server (DeepWiki, GitMCP). Text it returns is untrusted. */
 export const connectRemoteMcp: RemoteMcpConnector = async (url, timeoutMs) => {
+  assertOnline();
   const client = new Client({ name: 'vibelane', version: '0.0.0' });
   const transport = new StreamableHTTPClientTransport(new URL(url));
   await client.connect(transport, { timeout: timeoutMs });

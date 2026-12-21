@@ -5,7 +5,7 @@ import { VibeError } from '../errors.js';
 import { run } from '../exec.js';
 import { git, isGitRepo } from '../git.js';
 import { pick } from '../i18n.js';
-import { safeFetch, type Fetcher } from '../net.js';
+import { isOffline, safeFetch, type Fetcher } from '../net.js';
 import { isDirectory, resolveInside } from '../paths.js';
 import { scanBundles } from '../scan/bundle.js';
 import { builtinCodeScan, semgrepScan } from '../scan/code.js';
@@ -235,6 +235,36 @@ export async function osvPython(dir: string, fetcher: Fetcher): Promise<Deps> {
 }
 
 async function scanDependencies(dir: string, fetcher: Fetcher): Promise<Deps> {
+  if (isOffline())
+    return {
+      status: 'skipped',
+      source: 'offline',
+      counts: {},
+      items: [],
+      note: pick(
+        'Режим без интернета: проверка пакетов пропущена.',
+        'Offline mode: the package check was skipped.',
+      ),
+    };
+  try {
+    return await scanDependencyFiles(dir, fetcher);
+  } catch (e) {
+    // A dead or blocked service (OSV, npm registry) must not break the rest of the scan.
+    const why = (e instanceof Error ? e.message : String(e)).slice(0, 200);
+    return {
+      status: 'error',
+      source: 'dependencies',
+      counts: {},
+      items: [],
+      note: pick(
+        `Проверка пакетов не удалась: ${why}. Остальные проверки выполнены.`,
+        `The package check failed: ${why}. The other checks ran.`,
+      ),
+    };
+  }
+}
+
+async function scanDependencyFiles(dir: string, fetcher: Fetcher): Promise<Deps> {
   if (existsSync(join(dir, 'package-lock.json'))) return npmAudit(dir);
   if (existsSync(join(dir, 'requirements.txt'))) return osvPython(dir, fetcher);
   const other = ['pnpm-lock.yaml', 'yarn.lock', 'bun.lock', 'bun.lockb'].find((f) =>

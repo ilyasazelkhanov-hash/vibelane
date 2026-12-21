@@ -64,12 +64,22 @@ async function assertPublicHttps(raw: string): Promise<URL> {
   return url;
 }
 
+/** True when the person turned off every external service (VIBELANE_OFFLINE=1). */
+export function isOffline(env: NodeJS.ProcessEnv = process.env): boolean {
+  return /^(1|true|on|yes)$/i.test(env.VIBELANE_OFFLINE ?? '');
+}
+
+export function assertOnline(): void {
+  if (isOffline()) throw new VibeError('offline', t('offline'), t('offlineFix'));
+}
+
 /**
  * Fetches a public https URL: blocks private networks (checked on every redirect),
  * limits size and time. Response text is untrusted data.
  */
 export const safeFetch: Fetcher = async (raw, opts = {}) => {
   const { timeoutMs = 15_000, maxBytes = 512 * 1024, maxRedirects = 3 } = opts;
+  assertOnline();
   let current = raw;
   for (let hop = 0; hop <= maxRedirects; hop++) {
     const url = await assertPublicHttps(current);

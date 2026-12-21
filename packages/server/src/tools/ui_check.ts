@@ -4,6 +4,7 @@ import * as z from 'zod/v4';
 import { VibeError } from '../errors.js';
 import { pick } from '../i18n.js';
 import { JobStore } from '../jobs.js';
+import { assertOnline } from '../net.js';
 import { record } from '../journal.js';
 import { isDirectory, resolveInside, toPosix } from '../paths.js';
 import {
@@ -97,6 +98,7 @@ export const uiCheckTool = defineTool({
         let tools = findBrowserTools(root);
         if (!tools || args.install) {
           if (!args.install) return { status: 'needs_install' as const, next_step: installHint() };
+          assertOnline();
           const inst = await installBrowserTools();
           tools = findBrowserTools(root);
           if (!inst.ok || !tools)
