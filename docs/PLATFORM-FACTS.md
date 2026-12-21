@@ -92,6 +92,35 @@
 | Лимит 100 инструментов на сервер | ❓ | только [сообщение на форуме](https://discuss.ai.google.dev/t/critical-dx-issue-antigravity-ide-hardcoded-mcp-tool-limit-100-configuration-fragmentation-with-gemini-cli/143969), официально не подтверждено | У нас ≤ 12, не важно |
 | Gemini отвергает поля рядом с `anyOf` | ❓ | не найдено | Схемы без `anyOf` в корне — с запасом |
 
+## Хуки и подключение (этап 2, проверено 21.12.2026)
+
+Обозначения: ✅ проверено по тексту страницы; ✅* по выжимке страницы (перепроверить перед изменениями); ❓ не найдено.
+
+| Факт | Статус | Источник | Что это значит для нас |
+|---|---|---|---|
+| Claude: на stdin `session_id`, `cwd`, `hook_event_name`; PreToolUse — `tool_name`, `tool_input` (у Bash — `command`) | ✅ | [hooks](https://code.claude.com/docs/en/hooks) | `agent-hook` читает эти поля |
+| Claude: у Write/Edit/Read в `tool_input` поле `file_path` | ✅* | там же | Проверяем путь до чтения |
+| Claude: код 2 — PreToolUse блокирует вызов, Stop не даёт остановиться, PostToolUse показывает stderr агенту; при коде 0 stderr Claude не видит | ✅ | там же | Блокируем кодом 2 и текстом в stderr |
+| Claude: matcher из букв, цифр, `_`, `|` — точное совпадение по списку (`Edit|Write`) | ✅ | там же | Наши matcher'ы — простые списки |
+| Claude: `${CLAUDE_PLUGIN_ROOT}` — папка плагина, `${CLAUDE_PROJECT_DIR}` — корень проекта; `.claude/settings.json` использует тот же ключ `hooks` | ✅ | [hooks](https://code.claude.com/docs/en/hooks), [plugins-reference](https://code.claude.com/docs/en/plugins-reference) | Плагин и `setup` пишут один формат |
+| Claude: поле `stop_hook_active` во входе Stop | ❓ | раздел не прочитан | Не используем: защита от петли — свой счётчик (не больше трёх возвратов подряд) |
+| Claude на Windows: нужна ли обёртка `cmd /c` для `npx` в `.mcp.json` | ❓ | в [mcp](https://code.claude.com/docs/en/mcp) не найдено | `connect` пишет `npx`; `--local` даёт путь к node без npx |
+| Claude API: определение инструмента — `name`, `description`, `input_schema` и необязательные свойства; поля для схемы ответа нет | ✅ | [define-tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), [tool-reference](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference) | `outputSchema` не попадает к модели как часть описания инструмента; бюджет 2 000 считаем по видимой модели части (см. ROADMAP-NOTES §9) |
+| Codex: хуки в `hooks/hooks.json` плагина под ключом `hooks`; заданы `PLUGIN_ROOT` и для совместимости `CLAUDE_PLUGIN_ROOT`; новые хуки работают только после того, как человек их просмотрел и доверил | ✅ | [plugins/build](https://developers.openai.com/codex/plugins/build/) | Один файл `hooks/hooks.json` на Claude и Codex |
+| Codex: события PreToolUse, PostToolUse, Stop и др.; matcher — регулярное выражение; инструменты `Bash` и `apply_patch` (у обоих текст в `tool_input.command`) | ✅* | [hooks](https://learn.chatgpt.com/docs/hooks) | Файлы из патча берём из строк `*** Add/Update File:` |
+| Codex: блок — код 2 и причина в stderr (или JSON `permissionDecision: deny`); у Stop код 2 продолжает работу | ✅* | там же | Тот же `agent-hook`, что для Claude |
+| Codex: формат `.codex/hooks.json` совпадает с файлом плагина (ключ `hooks`) | ✅* | там же | `setup` пишет так; при сбое хук не блокирует работу |
+| Codex: рабочая папка при запуске хука | ❓ | не найдено | `setup` пишет абсолютный путь к скрипту |
+| Antigravity: хуки в `.agents/hooks.json`, `~/.gemini/config/hooks.json` и в корне плагина; верхний уровень — имена групп; у Stop плоский список без matcher | ✅ | [hooks](https://antigravity.google/docs/hooks/) | Группа `vibelane-guard` |
+| Antigravity: инструменты `run_command` (`CommandLine`), `read_file`, `write_file`, `edit_file` (`Path`); вход в camelCase (`workspacePaths`, `toolCall` с `name` и `args`) | ✅ | там же | Отдельный разбор входа (`--platform antigravity`) |
+| Antigravity: хук всегда выходит с кодом 0 и печатает JSON-решение; у PreToolUse `decision: deny`, у Stop `decision: continue`; ошибки запуска не блокируют (fail open); таймаут по умолчанию 30 с | ✅ | там же | Так и делаем |
+| Antigravity: имя поля для текста причины в JSON-решении | ❓ | не найдено | Пишем `reason`; если поле другое, блок сработает, но без пояснения |
+| Antigravity: рабочая папка хука плагина | ❓ | пример в документации для хуков проекта — `./scripts/lint.sh` | Путь от корня; проверить вживую |
+| Antigravity на Windows: `cmd.exe` не запускает `./script.sh`, нужен `node ./script.js` | ✅ | там же | Все хуки — `node …mjs` |
+| VS Code: `code --add-mcp '{"name":…,"type":"stdio","command":…,"args":[…]}'`; свой `mcp.json` с ключом `servers` | ✅* | [mcp-servers](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) | `connect vscode` печатает команду, сам не пишет |
+| VS Code: ссылка установки `vscode:mcp/install?…` | ❓ | на страницах не найдено | Не используем |
+| Cursor: формат ссылки установки и `mcp.json` | ❓ | страница документации перенаправляет на другой сайт | `connect cursor` печатает JSON с пометкой «не проверено», сам не пишет |
+
 ## Главные выводы для архитектуры
 
 1. Папка `skills/` в корне плагина общая для всех трёх платформ. Её не нужно дублировать внутри плагина.

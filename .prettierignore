@@ -3,3 +3,4 @@ schemas/
 **/dist/
 package-lock.json
 *.md
+hooks/scripts/

@@ -1,10 +1,14 @@
 # vibelane MCP server
 
-The MCP server of [vibelane](../../README.md). It runs on your computer over stdio and gives your agent five tools:
+The MCP server of [vibelane](../../README.md). It runs on your computer over stdio and gives your agent nine tools:
 
 | Tool | What it does |
 |---|---|
 | `start` | Call first. Shows the project (stack, checks, git) and the next step. |
+| `spec_check` | Checks SPEC.md for goal, users, acceptance criteria and definition of done; finds placeholders, vague criteria and contradictions; returns questions for the person. Read-only. |
+| `plan_tasks` | Writes, reads and completes TASKS.md: small tasks, each with its own check. Completing a task needs evidence. Warns about criteria with no task. |
+| `code_map` | Project map (folders, languages, key files) or code search (ripgrep when installed, plain Node otherwise). Read-only. |
+| `review_pack` | Diff + new files + acceptance criteria + a brief for a fresh-context reviewer (spec mismatches, bugs, security; not style). Secrets masked. Read-only. |
 | `run_checks` | Runs the project's own `lint`, `typecheck`, `test` and `build` scripts (or `ruff` and `pytest`) and reports what failed. Long runs return a `job_id` to poll. |
 | `security_scan` | Finds leaked keys, tokens and passwords (values are never shown) and vulnerable dependencies (`npm audit`; OSV for pinned `requirements.txt`). |
 | `docs_lookup` | Gets current documentation for a library: llms.txt → DeepWiki → GitMCP → GitHub README → Context7 (only with `CONTEXT7_API_KEY`). |
@@ -20,6 +24,28 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 - Output that looks like a credential is masked before it leaves the server.
 - No telemetry.
 
+## Command line
+
+`vibelane` with no command starts the MCP server (your agent does this). With a command:
+
+| Command | What it does |
+|---|---|
+| `npx vibelane setup [--yes] [--platform claude,codex,antigravity]` | Shows the plan, asks, then adds: a vibelane section in AGENTS.md, agent hooks for the three platforms, git `pre-commit` (secret scan) and `pre-push` (lint, type check) hooks in pure Node, `.env` in `.gitignore`, and a CI workflow. Never replaces a hook it did not write. |
+| `npx vibelane doctor` | Plain-language check of Node, git, `.env` safety, checks, guard rails and agent connection; each problem comes with what to do. |
+| `npx vibelane connect <claude\|codex\|antigravity\|cursor\|vscode\|all>` | Prints the config. `--write` merges it into the client's file and keeps a backup (Claude Code, Codex, Antigravity only). `--scope user\|project`, `--url https://…` for a remote server, `--local` to use this checkout instead of npm. |
+| `npx vibelane scan` | `security_scan` from the terminal; exit code 1 when publishing should be blocked. |
+| `npx vibelane uninstall [--yes]` | Removes what setup added; keeps files you changed. |
+
+Messages follow the system language or `--lang ru|en`. All CLI text is in `src/cli/messages.ts`.
+
+## Guard rails (hooks)
+
+- **Agent hooks** (Claude Code, Codex, Antigravity): block reading `.env` and key files, `~/.ssh`, `git push --force`, `rm -rf` outside the project, installing packages from links or files, and `curl … | sh`. After a file is written, a quick secret scan runs. When the agent wants to stop after changing code without green `run_checks`, it is sent back (at most three times in a row, and only in projects where the vibelane server is used).
+- **Git hooks**: `pre-commit` scans staged files for secrets; `pre-push` runs `lint` and `typecheck` if they exist.
+- **CI**: secret scan, the project's checks, `npm audit --audit-level=high`.
+
+Hook scripts are generated from `src/hooks/` into `hooks/scripts/` (the plugin) and `.vibelane/hooks/` (a project after setup). The server keeps a small state file per project in `~/.vibelane/state/`, outside the project.
+
 ## Settings (environment variables)
 
 | Variable | Default | Meaning |
@@ -29,6 +55,7 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 | `VIBELANE_CHECK_TIMEOUT_MS` | `900000` | Time limit for one check |
 | `VIBELANE_DOCS_SOURCES` | all | Comma list of `llms_txt,deepwiki,gitmcp,github_readme,context7` |
 | `CONTEXT7_API_KEY` | — | Optional. Set it in the environment, never in chat |
+| `VIBELANE_STATE_DIR` | `~/.vibelane/state` | Where the hooks and the server keep per-project state |
 
 ## Develop
 
@@ -37,7 +64,7 @@ npm run build -w vibelane
 node --test "packages/server/test/**/*.test.mjs"
 ```
 
-The tests check: tool list order and schemas, the startup context budget (≤ 2,000 tokens with a 15% margin, `o200k_base`), at most 12 tools, every tool's success and error paths, path and link escapes, and a smoke run over stdio with the real SDK client in both protocol versions (2025-11-25 and 2026-07-28).
+The tests check: tool list order and schemas, the startup context budget (what the model sees ≤ 2,000 tokens and the whole tools/list answer ≤ 4,000, with a 15% margin, `o200k_base`), at most 12 tools, every tool's success and error paths, path and link escapes, and a smoke run over stdio with the real SDK client in both protocol versions (2025-11-25 and 2026-07-28).
 
 ---
 

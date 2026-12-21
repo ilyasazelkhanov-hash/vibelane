@@ -7,9 +7,20 @@ import { getEncoding } from 'js-tiktoken';
 import { INSTRUCTIONS } from '../dist/server.js';
 import { connect, tmpProject } from './helpers.mjs';
 
-const EXPECTED = ['start', 'run_checks', 'security_scan', 'docs_lookup', 'checkpoint'];
+const EXPECTED = [
+  'start',
+  'spec_check',
+  'plan_tasks',
+  'docs_lookup',
+  'code_map',
+  'run_checks',
+  'security_scan',
+  'review_pack',
+  'checkpoint',
+];
 const MAX_TOOLS = 12;
-const TOKEN_BUDGET = 2000;
+const TOKEN_BUDGET = 2000; // what the model sees: names, descriptions, input schemas, instructions
+const FULL_LIST_CAP = 4000; // the whole tools/list answer, including outputSchema and annotations
 const MARGIN = 1.15;
 
 test('tools/list: fixed order, deterministic, every tool has input and output schemas', async () => {
@@ -36,16 +47,26 @@ test('tools/list: fixed order, deterministic, every tool has input and output sc
   }
 });
 
-test(`startup context fits in ${TOKEN_BUDGET} tokens (o200k_base, +15% margin)`, async () => {
+test(`startup context fits: model-facing ≤ ${TOKEN_BUDGET}, full tools/list ≤ ${FULL_LIST_CAP} tokens (o200k_base, +15%)`, async () => {
   const p = tmpProject();
   const s = await connect(p.dir);
   try {
     const { tools } = await s.client.listTools();
     const enc = getEncoding('o200k_base');
-    const tokens = enc.encode(JSON.stringify(tools) + INSTRUCTIONS).length;
-    const withMargin = Math.ceil(tokens * MARGIN);
-    console.log(`startup context: ${tokens} tokens, ${withMargin} with margin`);
-    assert.ok(withMargin <= TOKEN_BUDGET, `${withMargin} > ${TOKEN_BUDGET}`);
+    // Anthropic and OpenAI tool formats carry only name, description and input schema to the model.
+    const modelFacing = tools.map(({ name, title, description, inputSchema }) => ({
+      name,
+      title,
+      description,
+      inputSchema,
+    }));
+    const seen = Math.ceil(enc.encode(JSON.stringify(modelFacing) + INSTRUCTIONS).length * MARGIN);
+    const full = Math.ceil(enc.encode(JSON.stringify(tools) + INSTRUCTIONS).length * MARGIN);
+    console.log(
+      `startup context with margin: model-facing ${seen}/${TOKEN_BUDGET}, full tools/list ${full}/${FULL_LIST_CAP}`,
+    );
+    assert.ok(seen <= TOKEN_BUDGET, `model-facing ${seen} > ${TOKEN_BUDGET}`);
+    assert.ok(full <= FULL_LIST_CAP, `full tools/list ${full} > ${FULL_LIST_CAP}`);
   } finally {
     await s.close();
     p.cleanup();

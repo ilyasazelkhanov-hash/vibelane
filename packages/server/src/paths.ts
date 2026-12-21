@@ -42,3 +42,23 @@ export function isDirectory(p: string): boolean {
 export function toPosix(p: string): string {
   return p.split(sep).join('/');
 }
+
+/**
+ * Resolves a file path inside the project. The file may not exist yet (for writing);
+ * then its folder must exist inside the project. Links that lead outside are rejected.
+ */
+export function resolveFileInside(root: string, userPath: string): string {
+  const target = resolve(root, userPath);
+  if (!isInside(root, target))
+    throw VibeError.of('path_outside_project', 'pathOutside', 'pathOutsideFix', { path: userPath });
+  let real: string;
+  try {
+    real = realpathSync(target);
+  } catch {
+    const parent = resolveInside(root, relative(root, resolve(target, '..')) || '.');
+    return resolve(parent, target.split(/[\\/]/).pop()!);
+  }
+  if (!isInside(root, real))
+    throw VibeError.of('path_outside_project', 'pathOutside', 'pathOutsideFix', { path: userPath });
+  return real;
+}

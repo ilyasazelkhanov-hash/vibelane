@@ -1,4 +1,5 @@
 process.env.VIBELANE_LANG = 'en';
+process.env.VIBELANE_STATE_DIR ??= join(tmpdir(), `vibelane-state-${process.pid}`);
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
