@@ -2,7 +2,7 @@
 
 A free vibe-coding kit: an MCP server, skills and plugins that help an AI coding agent in Claude Code, OpenAI Codex and Google Antigravity take an app from idea to a working, checked and deployed result. Built for people who cannot program, too.
 
-> **Status: stage 6 of 6 (in review).** Everything is built and tested in CI, but **nothing is published yet**: the npm package, the MCP Registry entry, the Docker image and the Claude Desktop bundle appear with the first release tag. Until then, the commands below that start with `npx vibelane` work only from a checkout (`npm ci && npm run build`, then `node packages/server/dist/bin.js …`).
+> **Status: all six stages done, version 0.1.0.** The Claude Desktop bundle (Releases) and the Docker image (GHCR) come out with the release tag. The npm package and the MCP Registry entry need the owner's npm token ([docs/RELEASE.md](docs/RELEASE.md)); until they are published, the `npx vibelane` commands below work only from a checkout (`npm ci && npm run build`, then `node packages/server/dist/bin.js …`).
 
 [Русская версия](README.ru.md)
 
@@ -46,11 +46,11 @@ Seven steps on one path: spec → code navigation → fresh docs → checks → 
 |---|---|---|
 | 0 | Fact check, skeleton, manifests, CI | done |
 | 1 | MCP core: `start`, `run_checks`, `security_scan`, `docs_lookup`, `checkpoint` | done |
-| 2 | Skills, hooks, CLI `setup` / `doctor` / `connect` | in review |
-| 3 | Security gate and deploy, templates | in review |
-| 4 | Free integration profiles (including `design`) | in review |
-| 5 | Open benchmark | in review |
-| 6 | Distribution, remote mode, team server | in review |
+| 2 | Skills, hooks, CLI `setup` / `doctor` / `connect` | done |
+| 3 | Security gate and deploy, templates | done |
+| 4 | Free integration profiles (including `design`) | done |
+| 5 | Open benchmark | done |
+| 6 | Distribution, remote mode, team server | done |
 
 ## For contributors
 

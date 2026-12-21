@@ -31,3 +31,13 @@ for (const rel of FILES) {
   writeFileSync(file, text);
   console.log(`${rel} → ${version}`);
 }
+
+// The lockfile records the workspace version too; npm ci refuses a mismatch.
+const lockFile = join(root, 'package-lock.json');
+const lock = readFileSync(lockFile, 'utf8').replace(
+  /("packages\/server": \{\s*"name": "vibelane",\s*"version": )"[^"]*"/,
+  `$1"${version}"`,
+);
+JSON.parse(lock);
+writeFileSync(lockFile, lock);
+console.log(`package-lock.json → ${version}`);

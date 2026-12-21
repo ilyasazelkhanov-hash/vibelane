@@ -1,6 +1,6 @@
 {
   "name": "vibelane",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "MCP server for vibe coding: runs checks, scans for security problems, finds fresh docs and makes checkpoints. Works in Claude Code, Codex and Antigravity.",
   "mcpName": "io.github.ilyasazelkhanov-hash/vibelane",
   "keywords": [

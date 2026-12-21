@@ -5,7 +5,7 @@
 1. Docker-образ в GHCR: `ghcr.io/ilyasazelkhanov-hash/vibelane:X.Y.Z` и `:latest`, с меткой `io.modelcontextprotocol.server.name`.
 2. npm-пакет `vibelane` с provenance и полем `mcpName`.
 3. Запись `server.json` в официальный MCP Registry (`mcp-publisher`, вход через GitHub OIDC, без ключей).
-4. GitHub Release с пакетом `vibelane-X.Y.Z.mcpb` для Claude Desktop и npm-архивом.
+4. GitHub Release с пакетом `vibelane-X.Y.Z.mcpb` для Claude Desktop и npm-архивом. Он не ждёт npm: образ и Release выходят, даже если токена npm ещё нет.
 
 На каждом pull request тот же файл собирает всё и гоняет смоук-тесты, но ничего не публикует.
 

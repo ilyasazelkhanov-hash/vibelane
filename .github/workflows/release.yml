@@ -150,6 +150,14 @@ jobs:
         with:
           name: packages
           path: build
+      - name: Check that the npm token is set
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The NPM_TOKEN secret is not set, so npm and the MCP Registry are skipped. Create an npm Automation token and add it in Settings → Secrets and variables → Actions → NPM_TOKEN, then re-run this job. Steps: docs/RELEASE.md"
+            exit 1
+          fi
       - name: Publish with provenance
         run: npm publish "./build/vibelane-${{ needs.package.outputs.version }}.tgz" --provenance --access public
         env:
@@ -184,7 +192,8 @@ jobs:
   github-release:
     name: GitHub Release with the MCPB bundle
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [package, npm]
+    # Does not wait for npm: the bundle carries its own dependencies, so it ships even when npm is not set up yet.
+    needs: [package, image]
     runs-on: ubuntu-latest
     permissions:
       contents: write
