@@ -4,21 +4,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pick } from '../i18n.js';
 import type { Fetcher } from '../net.js';
-
-export interface TableRls {
-  table: string;
-  rls: boolean;
-  policies: number;
-}
-
-const ident = String.raw`(?:"?(?:public|[a-z_][a-z0-9_]*)"?\.)?"?([A-Za-z_][A-Za-z0-9_]*)"?`;
-const CREATE = new RegExp(String.raw`create\s+table\s+(?:if\s+not\s+exists\s+)?${ident}`, 'gi');
-const ENABLE = new RegExp(
-  String.raw`alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?${ident}\s+(enable|disable|force)\s+row\s+level\s+security`,
-  'gi',
-);
-const POLICY = new RegExp(String.raw`create\s+policy\s+(?:"[^"]*"|\S+)\s+on\s+${ident}`, 'gi');
-const SCHEMA_OF = /create\s+table\s+(?:if\s+not\s+exists\s+)?"?([a-z_][a-z0-9_]*)"?\./i;
+import { readPolicies, type TableRls } from './policies.js';
 
 function sqlFiles(dir: string): string[] {
   const out: string[] = [];
@@ -43,56 +29,32 @@ function sqlFiles(dir: string): string[] {
   return [...new Set(out)].slice(0, 200);
 }
 
-/** Reads SQL migrations in order. Tables outside the public schema (except none given) are ignored. */
+/** What the SQL migrations say about each public table and view; null when there are no migrations. */
 export function rlsFromMigrations(dir: string): TableRls[] | null {
   const files = sqlFiles(dir);
-  if (!files.length) return null;
-  const tables = new Map<string, TableRls>();
-  for (const f of files) {
-    const sql = readFileSync(f, 'utf8')
-      .replace(/--[^\n]*/g, '')
-      .replace(/\/\*[\s\S]*?\*\//g, '');
-    for (const stmt of sql.split(';')) {
-      const s = stmt.trim();
-      CREATE.lastIndex = ENABLE.lastIndex = POLICY.lastIndex = 0;
-      const c = CREATE.exec(s);
-      if (c) {
-        const schema = SCHEMA_OF.exec(s)?.[1]?.toLowerCase();
-        if (!schema || schema === 'public')
-          tables.set(c[1]!.toLowerCase(), { table: c[1]!.toLowerCase(), rls: false, policies: 0 });
-        continue;
-      }
-      const e = ENABLE.exec(s);
-      if (e) {
-        const t = tables.get(e[1]!.toLowerCase());
-        if (t) t.rls = e[2]!.toLowerCase() !== 'disable';
-        continue;
-      }
-      const p = POLICY.exec(s);
-      if (p) {
-        const t = tables.get(p[1]!.toLowerCase());
-        if (t) t.policies++;
-      }
-    }
-  }
-  return [...tables.values()];
+  return files.length ? readPolicies(files.map((f) => readFileSync(f, 'utf8'))) : null;
 }
 
-export function describeTable(t: TableRls): string {
-  if (!t.rls)
-    return pick(
-      `${t.table}: RLS выключен — таблицу может читать и менять любой`,
-      `${t.table}: RLS off, anyone can read and change it`,
-    );
+/** Lines for the report: every open door on its own line, otherwise one line about the table. */
+export function describeTable(t: TableRls): string[] {
+  if (t.problems.length || t.notes.length) return [...t.problems, ...t.notes];
+  if (t.kind === 'view')
+    return [
+      pick(`${t.table}: представление, правил не обходит`, `${t.table}: a view, no way round`),
+    ];
   if (!t.policies)
-    return pick(
-      `${t.table}: RLS включён, правил нет — через API данных не видно никому`,
-      `${t.table}: RLS on, no policies, nobody can reach it through the API`,
-    );
-  return pick(
-    `${t.table}: RLS включён, правил: ${t.policies}`,
-    `${t.table}: RLS on, ${t.policies} policies`,
-  );
+    return [
+      pick(
+        `${t.table}: RLS включён, правил нет — через API данных не видно никому`,
+        `${t.table}: RLS on, no policies, nobody can reach it through the API`,
+      ),
+    ];
+  return [
+    pick(
+      `${t.table}: RLS включён, правил: ${t.policies}, открытых для всех нет`,
+      `${t.table}: RLS on, ${t.policies} policies, none open to everyone`,
+    ),
+  ];
 }
 
 const URL_NAMES = [
