@@ -27,6 +27,9 @@ const READ_VERBS =
 const ENV_TOKEN =
   /(?:^|[\s"'=/\\])\.env(?:\.(?!example\b|sample\b|template\b|dist\b|defaults\b)[\w.-]+)?(?=$|[\s"';|&)])/i;
 
+const DOWNLOADER = /\b(curl|wget|iwr|invoke-webrequest)\b/i;
+const SHELL_START = /^\s*(sh|bash|zsh|iex|invoke-expression|python3?|node)\b/i;
+
 function tokens(cmd: string): string[] {
   return cmd.match(/"[^"]*"|'[^']*'|\S+/g)?.map((t) => t.replace(/^["']|["']$/g, '')) ?? [];
 }
@@ -99,12 +102,9 @@ export function checkCommand(command: string, projectDir: string): Verdict {
       return { block: true, reason: 'non_registry' };
     }
   }
-  // curl ... | sh
-  if (
-    /\b(curl|wget|iwr|invoke-webrequest)\b[^|]*\|\s*(sh|bash|zsh|iex|invoke-expression|python3?|node)\b/i.test(
-      cmd,
-    )
-  ) {
+  // curl ... | sh (checked piece by piece: one regex over the whole command is quadratic)
+  const pipes = cmd.split('|');
+  if (pipes.some((part, i) => i > 0 && SHELL_START.test(part) && DOWNLOADER.test(pipes[i - 1]!))) {
     return { block: true, reason: 'pipe_to_shell' };
   }
   return ALLOW;

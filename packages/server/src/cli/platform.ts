@@ -32,6 +32,8 @@ interface HookCmd {
   type: 'command';
   command: string;
   timeout: number;
+  /** Claude Code 2.1.295+ and Codex: refuse the action when the hook crashes or times out. */
+  onFailure?: 'block';
 }
 
 const cmd = (script: string, event: string, extra = ''): HookCmd => ({
@@ -45,7 +47,10 @@ export function claudeCodexHooks(script: string) {
   return {
     hooks: {
       PreToolUse: [
-        { matcher: 'Bash|Read|Write|Edit|MultiEdit|apply_patch', hooks: [cmd(script, 'pre')] },
+        {
+          matcher: 'Bash|Read|Write|Edit|MultiEdit|apply_patch',
+          hooks: [{ ...cmd(script, 'pre'), onFailure: 'block' as const }],
+        },
       ],
       PostToolUse: [
         { matcher: 'Write|Edit|MultiEdit|NotebookEdit|apply_patch', hooks: [cmd(script, 'post')] },
