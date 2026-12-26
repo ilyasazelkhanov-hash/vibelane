@@ -49,7 +49,7 @@ sudo bash deploy/install.sh team.example.com "Имя Первого Челове
 | `VIBELANE_REQUESTS_PER_MINUTE` | 120 | запросов в минуту на человека |
 | `CPU_LIMIT`, `MEMORY_LIMIT` | 2, 2g | лимиты контейнера |
 
-Без Docker (для проверки на своём компьютере): `PUBLIC_URL=http://localhost:8787 npx -y vibelane serve`, затем `npx -y vibelane people add "Имя"`.
+Без Docker (для проверки на своём компьютере): `PUBLIC_URL=http://localhost:8787 node packages/server/dist/bin.js serve`, затем `node packages/server/dist/bin.js people add "Имя"`.
 
 ---
 
@@ -67,3 +67,5 @@ sudo bash deploy/install.sh team.example.com "First Person"
 ```
 
 The app address is `https://team.example.com/mcp`. Manage people with `deploy/people add | invite | list | remove | restore | delete "Name"`. Update with `git pull && sudo bash deploy/install.sh`. Settings live in `deploy/.env` (table above).
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

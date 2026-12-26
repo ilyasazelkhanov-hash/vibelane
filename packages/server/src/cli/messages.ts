@@ -1,5 +1,7 @@
 // Every CLI string, in Russian and English, in one place.
+// {self} is the command that runs this copy of vibelane (see self.ts).
 import { detectLang, type Lang } from '../i18n.js';
+import { selfCommand } from './self.js';
 
 let forced: Lang | undefined;
 export function setLang(l: string | true | undefined): void {
@@ -46,19 +48,19 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
 Без интернета: VIBELANE_OFFLINE=1 выключает все внешние службы; локальные проверки работают.`,
   },
   unknownCommand: {
-    en: 'Unknown command "{cmd}". Run: npx vibelane --help',
-    ru: 'Неизвестная команда «{cmd}». Запустите: npx vibelane --help',
+    en: 'Unknown command "{cmd}". Run: {self} --help',
+    ru: 'Неизвестная команда «{cmd}». Запустите: {self} --help',
   },
   // connect
   connectWhich: {
-    en: 'Which agent? Run: npx vibelane connect claude (or codex, antigravity, cursor, vscode, all)',
-    ru: 'Для какого агента? Запустите: npx vibelane connect claude (или codex, antigravity, cursor, vscode, all)',
+    en: 'Which agent? Run: {self} connect claude (or codex, antigravity, cursor, vscode, all)',
+    ru: 'Для какого агента? Запустите: {self} connect claude (или codex, antigravity, cursor, vscode, all)',
   },
   connectPut: { en: 'Put this into {file}:', ru: 'Добавьте это в {file}:' },
   connectRun: { en: 'Run this command:', ru: 'Выполните команду:' },
   connectOr: {
-    en: 'Or let vibelane do it (a backup is kept): npx vibelane connect {client}{args} --write',
-    ru: 'Или пусть vibelane сделает это сам (копия старого файла сохранится): npx vibelane connect {client}{args} --write',
+    en: 'Or let vibelane do it (a backup is kept): {self} connect {client}{args} --write',
+    ru: 'Или пусть vibelane сделает это сам (копия старого файла сохранится): {self} connect {client}{args} --write',
   },
   connectNoWrite: {
     en: 'Automatic writing is not available for {client}: its config format is not verified yet. Copy the text above by hand.',
@@ -71,6 +73,10 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
   connectWrote: { en: 'Done: {file}', ru: 'Готово: {file}' },
   connectBackup: { en: 'Old version saved as {file}', ru: 'Старая версия сохранена: {file}' },
   connectSame: { en: 'Already set up: {file}', ru: 'Уже настроено: {file}' },
+  connectHere: {
+    en: 'These settings start vibelane from its folder on this computer. If you move the folder, run the command again; other people need their own copy.',
+    ru: 'Эти настройки запускают vibelane из его папки на этом компьютере. Если перенесёте папку, запустите команду снова; другим людям нужна своя копия.',
+  },
   connectBroken: {
     en: '{file} is not valid JSON, so I did not touch it. Fix or rename it, then run the command again.',
     ru: 'В {file} ошибка формата JSON, поэтому я его не трогал. Исправьте или переименуйте файл и запустите команду снова.',
@@ -84,8 +90,8 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
     ru: 'Профили интеграций. Ни один не обязателен: vibelane работает и без них.',
   },
   profilesHow: {
-    en: 'Add one: npx vibelane connect claude --profile supabase (add --write to save it).',
-    ru: 'Подключить: npx vibelane connect claude --profile supabase (с --write — записать в настройки).',
+    en: 'Add one: {self} connect claude --profile supabase (add --write to save it).',
+    ru: 'Подключить: {self} connect claude --profile supabase (с --write — записать в настройки).',
   },
   profileSafety: { en: 'What it may do: {text}', ru: 'Что ему можно: {text}' },
   profileFallback: { en: 'Works without it: {text}', ru: 'Без него тоже работает: {text}' },
@@ -132,8 +138,8 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
   skip: { en: 'skip', ru: 'пропустить' },
   setupAsk: { en: 'Apply these changes?', ru: 'Применить эти изменения?' },
   setupNoTty: {
-    en: 'Nothing was changed. To apply, run: npx vibelane setup --yes',
-    ru: 'Ничего не изменено. Чтобы применить, запустите: npx vibelane setup --yes',
+    en: 'Nothing was changed. To apply, run: {self} setup --yes',
+    ru: 'Ничего не изменено. Чтобы применить, запустите: {self} setup --yes',
   },
   setupCancelled: { en: 'Cancelled. Nothing was changed.', ru: 'Отменено. Ничего не изменено.' },
   setupDone: {
@@ -175,8 +181,8 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
     ru: 'Готово. Ограждения vibelane убраны.',
   },
   uninstallNoTty: {
-    en: 'Nothing was removed. To remove, run: npx vibelane uninstall --yes',
-    ru: 'Ничего не убрано. Чтобы убрать, запустите: npx vibelane uninstall --yes',
+    en: 'Nothing was removed. To remove, run: {self} uninstall --yes',
+    ru: 'Ничего не убрано. Чтобы убрать, запустите: {self} uninstall --yes',
   },
   // doctor
   doctorTitle: { en: 'vibelane doctor: {dir}', ru: 'vibelane doctor: {dir}' },
@@ -216,16 +222,20 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
   },
   docSetup: { en: 'guard rails installed ({list})', ru: 'ограждения установлены ({list})' },
   docNoSetup: {
-    en: 'guard rails are not installed. Run: npx vibelane setup',
-    ru: 'ограждения не установлены. Запустите: npx vibelane setup',
+    en: 'guard rails are not installed. Run: {self} setup',
+    ru: 'ограждения не установлены. Запустите: {self} setup',
   },
   docClient: {
     en: '{client} knows about vibelane ({file})',
     ru: '{client} знает о vibelane ({file})',
   },
   docNoClient: {
-    en: 'no agent is connected to vibelane yet. Run: npx vibelane connect claude (or codex, antigravity)',
-    ru: 'ни один агент ещё не подключён к vibelane. Запустите: npx vibelane connect claude (или codex, antigravity)',
+    en: 'no agent is connected to vibelane yet. Run: {self} connect claude (or codex, antigravity)',
+    ru: 'ни один агент ещё не подключён к vibelane. Запустите: {self} connect claude (или codex, antigravity)',
+  },
+  docNpxClient: {
+    en: '{file} starts vibelane with npx, but there is no vibelane package on npm: whoever takes the name could run their code here. Run: {self} connect {client} --write',
+    ru: '{file} запускает vibelane через npx, а пакета vibelane в npm нет: кто займёт это имя, сможет запустить здесь свой код. Выполните: {self} connect {client} --write',
   },
   docRg: {
     en: 'ripgrep is installed (fast code search)',
@@ -242,7 +252,8 @@ Offline: set VIBELANE_OFFLINE=1 to turn off every external service; local checks
 export type CliKey = keyof typeof M;
 
 export function m(key: CliKey, vars: Record<string, string | number> = {}): string {
+  const all: Record<string, string | number> = { self: selfCommand(), ...vars };
   return M[key][forced ?? detectLang()].replace(/\{(\w+)\}/g, (_, k: string) =>
-    String(vars[k] ?? `{${k}}`),
+    String(all[k] ?? `{${k}}`),
   );
 }

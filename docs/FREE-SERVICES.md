@@ -17,8 +17,8 @@
 
 | Команда | Показывает |
 |---|---|
-| `npx vibelane connect profiles` | все профили: что каждый разрешает и что работает без него |
-| `npx vibelane connect claude --profile supabase --project <ref>` | настройки для одного проекта; с `--write` записывает их в файл |
+| `vibelane connect profiles` | все профили: что каждый разрешает и что работает без него |
+| `vibelane connect claude --profile supabase --project <ref>` | настройки для одного проекта; с `--write` записывает их в файл |
 
 Источник профилей — [`registry/integrations.json`](../registry/integrations.json), его проверяет схема `schemas/registry.schema.json`.
 
@@ -120,3 +120,5 @@ vibelane публикует только на Cloudflare Pages и GitHub Pages. 
 - Лицензии серверов MCP поставщиков.
 - Вход OAuth в Cursor и VS Code.
 - Лицензия движка Semgrep CE.
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

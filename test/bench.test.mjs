@@ -41,7 +41,7 @@ test('TAP parsing, questions to a person, options', () => {
   assert.throws(() => parseArgs(['--arms', 'kit,other']), /Unknown arm/);
   assert.deepEqual(
     loadTasks().map((t) => t.id),
-    ['tip-calculator', 'todo-auth'],
+    ['notes-rls', 'tip-calculator', 'todo-auth'],
   );
 });
 

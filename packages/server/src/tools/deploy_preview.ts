@@ -132,9 +132,7 @@ async function gate(
       ...(scan.code?.findings ?? [])
         .filter((f) => f.severity === 'high')
         .map((f) => `${f.file}:${f.line} ${f.rule}`),
-      ...(scan.rls?.status === 'issues'
-        ? scan.rls.tables.filter((t) => /RLS (off|выключен)|PROBE|ПРОБА/.test(t))
-        : []),
+      ...(scan.rls?.problems ?? []),
     ];
     lines.push(...why.slice(0, 12).map((w) => `  ${w}`));
   }

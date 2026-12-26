@@ -113,6 +113,23 @@ export function planSetup(dir: string, platforms: readonly Platform[]): Change[]
         man.agentsMd ??= 'section';
       },
     });
+  } else {
+    // Sections written before 0.1.1 tell the agent to run vibelane through npx (see self.ts).
+    const end = agents.indexOf(AGENTS_END);
+    const start = agents.indexOf(AGENTS_START);
+    const old = agents.slice(start, end < 0 ? undefined : end);
+    const safe = old.replace(/npx (-y )?vibelane/g, 'vibelane');
+    if (safe !== old)
+      changes.push({
+        path: 'AGENTS.md',
+        action: 'update',
+        note: 'vibelane section',
+        apply: () =>
+          writeNew(
+            join(dir, 'AGENTS.md'),
+            agents.slice(0, start) + safe + (end < 0 ? '' : agents.slice(end)),
+          ),
+      });
   }
 
   // 3. agent hooks

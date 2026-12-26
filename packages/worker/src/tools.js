@@ -7,9 +7,13 @@ import { reviewSpec } from '../../server/dist/spec-review.js';
 import { parseSpec } from '../../server/dist/spec-text.js';
 import { renderTasks } from '../../server/dist/tasks-text.js';
 
+// A page, not a command: the npm name is not ours, so `npx` could run a stranger's code.
+export const LOCAL_KIT = 'https://github.com/ilyasazelkhanov-hash/vibelane#install';
+
 export const INSTRUCTIONS =
   'vibelane remote: light helpers only. spec_check reviews SPEC.md text, plan_tasks drafts TASKS.md from it, ' +
-  'docs_lookup reads fresh library docs. Checks, scans and deploys need the local kit: npx -y vibelane setup.';
+  'docs_lookup reads fresh library docs. Checks, scans and deploys need the local kit: ' +
+  LOCAL_KIT;
 
 const p = (lang, ru, en) => (lang === 'ru' ? ru : en);
 
@@ -100,11 +104,11 @@ export function createLightServer({ lang = 'en', fetcher = workerFetcher(), logi
     async () =>
       result('vibelane remote is ready.', {
         tools: ['spec_check', 'plan_tasks', 'docs_lookup'],
-        local_kit: 'npx -y vibelane setup',
+        local_kit: LOCAL_KIT,
         next_step: p(
           lang,
-          `${login ? `Вы вошли как ${login}. ` : ''}Пришлите текст SPEC.md в spec_check. Проверки, поиск уязвимостей и выкладка работают в локальном наборе: npx -y vibelane setup.`,
-          `${login ? `Signed in as ${login}. ` : ''}Send the SPEC.md text to spec_check. Checks, security scans and deploys work in the local kit: npx -y vibelane setup.`,
+          `${login ? `Вы вошли как ${login}. ` : ''}Пришлите текст SPEC.md в spec_check. Проверки, поиск уязвимостей и выкладка работают в локальном наборе: ${LOCAL_KIT}`,
+          `${login ? `Signed in as ${login}. ` : ''}Send the SPEC.md text to spec_check. Checks, security scans and deploys work in the local kit: ${LOCAL_KIT}`,
         ),
       }),
   );

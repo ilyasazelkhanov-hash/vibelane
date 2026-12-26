@@ -1,3 +1,3 @@
 [mcp_servers.vibelane]
-command = "npx"
-args = ["-y", "vibelane@{{VERSION}}"]
+command = "{{NODE}}"
+args = ["{{BIN}}"]

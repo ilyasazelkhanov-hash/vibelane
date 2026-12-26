@@ -4,7 +4,10 @@
 //
 // Claude Code and Codex: exit 2 + stderr blocks a tool call (pre) or sends the agent back (stop).
 // Antigravity: always exit 0 and print a JSON decision on stdout.
-import { readFileSync } from 'node:fs';
+//
+// When the hook cannot do its job (broken or empty input, a crash, no answer in time), `pre` refuses
+// the action, `post` says that the file was not scanned, and `stop` lets the agent finish.
+import { readFileSync, writeSync } from 'node:fs';
 import { isAbsolute, resolve } from 'node:path';
 import { checkCommand, checkRead, REASONS } from './guard-rules.mjs';
 import { scanText } from './secret-rules.mjs';
@@ -17,6 +20,8 @@ const lang = (() => {
 })();
 const say = (ru, en) => (lang === 'ru' ? ru : en);
 const MAX_STOP_BLOCKS = 3;
+/** Shorter than the 15 s the platforms give this hook: after their limit most of them just carry on. */
+const TIME_LIMIT_MS = 10_000;
 /** Turns each platform's input into one shape. */
 export function normalize(event, input, antigravity) {
     const cwd = (antigravity ? input.workspacePaths?.[0] : undefined) ??
@@ -30,7 +35,7 @@ export function normalize(event, input, antigravity) {
         const args = tc.args ?? {};
         if (typeof args.CommandLine === 'string')
             call.command = args.CommandLine;
-        if (typeof args.Path === 'string')
+        if (typeof args.Path === 'string' && args.Path)
             call.files.push(args.Path);
         call.readOnly = tc.name === 'read_file';
         return call;
@@ -46,7 +51,7 @@ export function normalize(event, input, antigravity) {
         call.command = ti.command;
     }
     for (const key of ['file_path', 'path', 'notebook_path'])
-        if (typeof ti[key] === 'string')
+        if (typeof ti[key] === 'string' && ti[key])
             call.files.push(ti[key]);
     call.readOnly = call.tool === 'Read' || call.tool === 'Grep' || call.tool === 'Glob';
     return call;
@@ -108,25 +113,48 @@ export function decide(call) {
             : say('vibelane: код менялся, а run_checks после этого не вызывался. Вызовите run_checks и покажите человеку результат.', 'vibelane: code changed but run_checks was not called afterwards. Call run_checks and show the person the result.'),
     };
 }
-async function main() {
-    const event = process.argv[2];
-    const antigravity = process.argv.includes('--platform') &&
-        process.argv[process.argv.indexOf('--platform') + 1] === 'antigravity';
-    if (!['pre', 'post', 'stop'].includes(event)) {
-        console.error('usage: agent-hook <pre|post|stop> [--platform antigravity]');
-        process.exit(0);
-    }
-    let raw = '';
-    for await (const chunk of process.stdin)
-        raw += chunk;
-    let input = {};
+const SHELL_TOOLS = ['Bash', 'run_command', 'apply_patch'];
+const FILE_TOOLS = ['Read', 'Write', 'Edit', 'MultiEdit', 'read_file', 'write_file', 'edit_file'];
+/** True when the input names no tool, or a known tool without the field the guard has to look at. */
+function cannotCheck(call, input) {
+    if (!call.tool)
+        return true;
+    if (call.tool === 'apply_patch')
+        return typeof input.tool_input?.command !== 'string';
+    if (SHELL_TOOLS.includes(call.tool))
+        return !call.command;
+    return FILE_TOOLS.includes(call.tool) && call.files.length === 0;
+}
+/** The answer when the hook could not do its job. */
+export function failed(event) {
+    if (event === 'stop')
+        return { block: false }; // never trap the agent
+    if (event === 'post')
+        return {
+            block: true,
+            message: say('vibelane: хук не смог прочитать данные, поэтому файл не проверен на секреты. Вызовите security_scan.', 'vibelane: the hook could not read its input, so the file was not scanned for secrets. Call security_scan.'),
+        };
+    return {
+        block: true,
+        message: say('vibelane: не удалось проверить это действие, поэтому оно запрещено. Повторите его. Если отказ повторяется, скажите человеку: ограждения vibelane не работают (команда doctor покажет, что исправить).', 'vibelane: this action could not be checked, so it is blocked. Try it again. If it is refused again, tell the person that the vibelane guard is not working (the doctor command shows what to fix).'),
+    };
+}
+/** Reads one hook call and decides. Anything unreadable ends in `failed`, never in a silent pass. */
+export function answer(event, raw, antigravity) {
     try {
-        input = raw ? JSON.parse(raw) : {};
+        const input = JSON.parse(raw);
+        if (!input || typeof input !== 'object' || Array.isArray(input))
+            return failed(event);
+        const call = normalize(event, input, antigravity);
+        if (event !== 'stop' && cannotCheck(call, input))
+            return failed(event);
+        return decide(call);
     }
     catch {
-        // unknown input: let the agent continue (fail open)
+        return failed(event);
     }
-    const result = decide(normalize(event, input, antigravity));
+}
+function finish(event, antigravity, result) {
     if (antigravity) {
         const decision = result.block
             ? event === 'stop'
@@ -135,14 +163,35 @@ async function main() {
                     ? 'deny'
                     : 'allow'
             : 'allow';
-        process.stdout.write(JSON.stringify(result.message ? { decision, reason: result.message } : { decision }));
+        writeSync(1, JSON.stringify(result.message ? { decision, reason: result.message } : { decision }));
         process.exit(0);
     }
     if (result.block) {
-        process.stderr.write(`${result.message}\n`);
+        writeSync(2, `${result.message}\n`);
         process.exit(2);
     }
     process.exit(0);
+}
+async function main() {
+    const event = process.argv[2];
+    const antigravity = process.argv.includes('--platform') &&
+        process.argv[process.argv.indexOf('--platform') + 1] === 'antigravity';
+    if (!['pre', 'post', 'stop'].includes(event)) {
+        console.error('usage: agent-hook <pre|post|stop> [--platform antigravity]');
+        process.exit(0);
+    }
+    // The variable can only shorten the limit (tests use it).
+    const limit = Math.min(Number(process.env.VIBELANE_HOOK_TIMEOUT_MS) || TIME_LIMIT_MS, TIME_LIMIT_MS);
+    setTimeout(() => finish(event, antigravity, failed(event)), limit);
+    let raw = '';
+    try {
+        for await (const chunk of process.stdin)
+            raw += chunk;
+    }
+    catch {
+        finish(event, antigravity, failed(event));
+    }
+    finish(event, antigravity, answer(event, raw, antigravity));
 }
 if (process.argv[1] && /agent-hook\.(m?js|ts)$/.test(process.argv[1]))
     void main();

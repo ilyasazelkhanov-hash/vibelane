@@ -2,7 +2,8 @@
   "name": "vibelane",
   "description": "vibelane: free kit for vibe coding from idea to a checked, secure deploy.",
   "owner": {
-    "name": "vibelane contributors"
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
   },
   "plugins": [
     {

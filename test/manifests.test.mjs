@@ -1,7 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import {
+  cpSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { join, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { parseFrontmatter, validateRepo } from '../scripts/validate.mjs';
@@ -187,4 +195,72 @@ test('release files: the clean copy passes, and drift between them is caught', (
       errors.some((e) => e.includes(part)),
       `${part}\n${errors.join('\n')}`,
     );
+});
+
+test('no file tells a person or an agent to run vibelane through npx (the npm name is not ours)', () => {
+  // The freeze note and the tests may name the command to explain why it is gone.
+  const MAY_NAME =
+    /^(docs\/FREEZE\.md|test\/|packages\/server\/test\/|packages\/server\/src\/cli\/)/;
+  const run = /npx(\s+(-y|--yes))?\s+vibelane\b/;
+  const encoded = [
+    /npx%2522.{0,60}vibelane/i, // VS Code button
+    /eyJjb21tYW5kIjoibnB4Ii/, // Cursor button: base64 of {"command":"npx"
+  ];
+  const bad = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      if (['node_modules', 'dist', '.git', 'build'].includes(e.name)) continue;
+      const file = join(dir, e.name);
+      const rel = relative(ROOT, file).replaceAll('\\', '/');
+      if (e.isDirectory()) walk(file);
+      else if (
+        /\.(md|mjs|js|ts|json|jsonc|ya?ml|sh|txt|toml)$/.test(e.name) &&
+        !MAY_NAME.test(rel)
+      ) {
+        const text = readFileSync(file, 'utf8');
+        if ([run, ...encoded].some((r) => r.test(text))) bad.push(rel);
+      }
+    }
+  };
+  walk(ROOT);
+  assert.deepEqual(bad, []);
+});
+
+test('the author is named everywhere people look, and nowhere the model or a user project pays for it', () => {
+  const read = (f) => readFileSync(join(ROOT, f), 'utf8');
+  for (const f of [
+    'README.md',
+    'README.ru.md',
+    'SECURITY.md',
+    'INSTALL-FOR-AGENT.md',
+    'packages/server/README.md',
+    'templates/README.md',
+    'bench/README.md',
+    'package.json',
+    'packages/server/package.json',
+    'packages/worker/package.json',
+    'plugin.json',
+    '.claude-plugin/plugin.json',
+    '.claude-plugin/marketplace.json',
+    '.antigravity-plugin/plugin.json',
+    'mcpb/manifest.json',
+    'Dockerfile',
+    'packages/server/src/hosted/pages.ts',
+    'packages/worker/src/pages.js',
+  ]) {
+    assert.match(read(f), /@elazart/, f);
+    assert.match(read(f), /https:\/\/t\.me\/elazart/, f);
+  }
+  for (const f of readdirSync(join(ROOT, 'skills')).map((d) => `skills/${d}/SKILL.md`))
+    assert.doesNotMatch(read(f), /elazart/i, `${f}: the model would read it on every use`);
+  assert.doesNotMatch(
+    read('packages/server/src/cli/templates.ts'),
+    /elazart/i,
+    'files of the user',
+  );
+  assert.match(
+    read('LICENSE'),
+    /^Copyright \(c\) 2026 vibelane contributors$/m,
+    'the owner decides',
+  );
 });

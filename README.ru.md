@@ -2,7 +2,9 @@
 
 Бесплатный набор для вайбкодинга: MCP-сервер, навыки и плагины. С ним ИИ-агент в Claude Code, OpenAI Codex и Google Antigravity доводит приложение от идеи до работающего, проверенного и выложенного результата. Подходит и тем, кто не умеет программировать.
 
-> **Статус: все шесть этапов готовы, версия 0.1.0.** Пакет для Claude Desktop (Releases) и Docker-образ (GHCR) выходят с тегом выпуска. Для npm-пакета и записи в MCP Registry нужен токен npm владельца ([docs/RELEASE.md](docs/RELEASE.md)); пока они не опубликованы, команды `npx vibelane` ниже работают только из копии репозитория (`npm ci && npm run build`, затем `node packages/server/dist/bin.js …`).
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.
+
+> **Статус: версия 0.1.0, разработка на паузе** (что сделано, что осталось и когда возвращаться: [docs/FREEZE.md](docs/FREEZE.md)). **В npm пакета vibelane нет.** Если встретите там пакет с таким именем, он не наш: не запускайте его.
 
 [English version](README.md)
 
@@ -12,21 +14,38 @@
 
 ## Установка
 
-По одной команде на канал. Все запускают один и тот же сервер: `npx -y vibelane`. Нужен только Node.js 22 или новее: без ключей, аккаунтов и карты.
+Нужны git и Node.js 22 или новее: без ключей, аккаунтов и карты. Скачайте копию один раз и не удаляйте папку:
 
-| Где | Команда или кнопка |
+```
+git clone https://github.com/ilyasazelkhanov-hash/vibelane
+cd vibelane
+npm ci --ignore-scripts
+npm run build
+```
+
+Все команды ниже — это `node <папка>/packages/server/dist/bin.js …`, где `<папка>` — эта копия. Запускайте их в папке своего проекта.
+
+| Что | Команда |
 |---|---|
-| Claude Code (плагин: сервер, навыки, хуки) | `claude plugin marketplace add ilyasazelkhanov-hash/vibelane`, затем `claude plugin install vibelane@vibelane` |
-| OpenAI Codex (плагин) | `codex plugin marketplace add ilyasazelkhanov-hash/vibelane` |
-| Google Antigravity (плагин) | `agy plugin install https://github.com/ilyasazelkhanov-hash/vibelane` |
-| Любой агент, в вашем проекте | `npx -y vibelane setup` (сначала покажет план и спросит) |
-| Claude Desktop | скачайте `vibelane-<версия>.mcpb` в [Releases](https://github.com/ilyasazelkhanov-hash/vibelane/releases) и откройте его |
-| VS Code | [Установить в VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vibelane%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522vibelane%2522%255D%257D) |
-| Cursor | [Установить в Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=vibelane&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpYmVsYW5lIl19) (формат ссылки подтверждён частично; если не сработает: `npx -y vibelane connect cursor`) |
-| Docker | `docker run -i --rm -v "$PWD:/workspace" ghcr.io/ilyasazelkhanov-hash/vibelane:latest` |
-| MCP Registry | `io.github.ilyasazelkhanov-hash/vibelane` |
+| Ограждения в вашем проекте: AGENTS.md, хуки агента и git, CI | `node <папка>/packages/server/dist/bin.js setup` (сначала покажет план и спросит) |
+| Подключить сервер к Claude Code, Codex или Antigravity | `node <папка>/packages/server/dist/bin.js connect claude --write` (или `codex`, `antigravity`) |
+| Подключить к VS Code или Cursor | `node <папка>/packages/server/dist/bin.js connect vscode` (или `cursor`) напечатает, что добавить |
+| Проверить установку в любой момент | `node <папка>/packages/server/dist/bin.js doctor` |
 
-Проверить установку в любой момент: `npx -y vibelane doctor`.
+Навыки и хуки можно поставить и плагином. Сервер плагин не запускает: для этого нужен `connect`.
+
+| Где | Команда |
+|---|---|
+| Claude Code | `claude plugin marketplace add ilyasazelkhanov-hash/vibelane`, затем `claude plugin install vibelane@vibelane` |
+| OpenAI Codex | `codex plugin marketplace add ilyasazelkhanov-hash/vibelane` |
+| Google Antigravity | `agy plugin install https://github.com/ilyasazelkhanov-hash/vibelane` |
+
+Сервер можно запустить и без копии:
+
+| Где | Как |
+|---|---|
+| Claude Desktop | скачайте `vibelane-<версия>.mcpb` в [Releases](https://github.com/ilyasazelkhanov-hash/vibelane/releases) и откройте его |
+| Docker | `docker run -i --rm -v "$PWD:/workspace" ghcr.io/ilyasazelkhanov-hash/vibelane:latest` |
 
 ## Три способа запуска
 
@@ -38,7 +57,7 @@
 
 Семь шагов на одном пути: спецификация → навигация по коду → свежая документация → проверки → безопасность приложения → выкладка → журнал затрат.
 
-«Готово» решают проверки, а не слова модели. Выкладка заблокирована, пока не пройдены проверки на утёкшие ключи, защиту строк (RLS), опасный код и уязвимые зависимости. За каждым обещанием стоит тест в CI. Открытый стенд замеров ([bench/](bench/README.md)) гоняет одни и те же задачи с набором и без него на одной модели: в первом прогоне обе стороны прошли все скрытые тесты, а с набором ушло примерно в 2,3 раза больше токенов ([результаты](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)).
+«Готово» решают проверки, а не слова модели. Выкладка заблокирована, пока не пройдены проверки на утёкшие ключи, защиту строк (RLS), опасный код и уязвимые зависимости. За каждым обещанием стоит тест в CI. Открытый стенд замеров ([bench/](bench/README.md)) гоняет одни и те же задачи с набором и без него на одной модели: в первом прогоне обе стороны прошли все скрытые тесты, а с набором ушло примерно в 2,3 раза больше токенов ([результаты](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)); во втором, на более трудной задаче с Supabase, снова прошли обе при примерно равном расходе токенов ([результаты](bench/results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md)). Польза не доказана, поэтому разработка [на паузе](docs/FREEZE.md).
 
 ## План
 

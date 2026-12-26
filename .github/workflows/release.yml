@@ -208,4 +208,4 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" build/vibelane-*.mcpb build/vibelane-*.tgz \
             --repo "$GITHUB_REPOSITORY" --title "vibelane $GITHUB_REF_NAME" --generate-notes \
-            --notes "Claude Desktop: download vibelane-${{ needs.package.outputs.version }}.mcpb and open it. Everything else: npx -y vibelane setup"
+            --notes "Claude Desktop: download vibelane-${{ needs.package.outputs.version }}.mcpb and open it. Everything else: see Install in the README"

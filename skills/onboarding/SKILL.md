@@ -31,15 +31,11 @@ Never ask for passwords or API keys in the chat. If a service needs a key, the p
 
 ## 3. Check the guard rails
 
-Ask the person to run, or run yourself if you have a terminal:
+Ask the person to run, or run yourself if you have a terminal, `vibelane doctor`. Here `vibelane` stands for `node <copy>/packages/server/dist/bin.js`, where `<copy>` is the folder vibelane was downloaded to; the app's MCP settings show it. Never start vibelane with `npx`: the npm name is not ours.
 
-```
-npx vibelane doctor
-```
-
-- If guard rails are missing, offer `npx vibelane setup`. It shows every file it will add and asks before changing anything.
-- If no agent is connected, `npx vibelane connect <claude|codex|antigravity>` prints the exact config.
-- Services are optional. Only when the app really uses one, suggest its profile, for example `npx vibelane connect claude --profile supabase --project <ref>` (read-only). `npx vibelane connect profiles` says what each profile may do and what works without it.
+- If guard rails are missing, offer `vibelane setup`. It shows every file it will add and asks before changing anything.
+- If no agent is connected, `vibelane connect <claude|codex|antigravity>` prints the exact config.
+- Services are optional. Only when the app really uses one, suggest its profile, for example `vibelane connect claude --profile supabase --project <ref>` (read-only). `vibelane connect profiles` says what each profile may do and what works without it.
 - No internet or no accounts: everything local still works. `VIBELANE_OFFLINE=1` turns off every external service.
 
 Read the doctor output back in plain words. Fix problems marked with a cross before writing code.

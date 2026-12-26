@@ -50,7 +50,13 @@ export interface ScanOutput {
   secrets?: { files_scanned: number; findings: Finding[] };
   bundle?: { dirs: string[]; findings: Finding[] };
   code?: { engine: string; findings: CodeFinding[] };
-  rls?: { status: 'ok' | 'issues' | 'skipped'; source: string; tables: string[] };
+  rls?: {
+    status: 'ok' | 'issues' | 'skipped';
+    source: string;
+    tables: string[];
+    /** The lines of `tables` that block publishing. */
+    problems: string[];
+  };
   dependencies?: Deps;
   next_step: string;
 }
@@ -376,10 +382,12 @@ export async function scanProject(
   if (parts.includes('rls')) {
     const tables = rlsFromMigrations(dir);
     if (!tables) {
-      out.rls = { status: 'skipped', source: 'none', tables: [] };
+      out.rls = { status: 'skipped', source: 'none', tables: [], problems: [] };
     } else {
-      const lines = tables.map(describeTable);
-      let status: 'ok' | 'issues' = tables.some((t) => !t.rls) ? 'issues' : 'ok';
+      const lines = tables.flatMap(describeTable);
+      const problems = tables.flatMap((t) => t.problems);
+      const publicRead = new Set(tables.filter((t) => t.publicRead).map((t) => t.table));
+      let status: 'ok' | 'issues' = problems.length ? 'issues' : 'ok';
       let source = 'migrations';
       if (o.rlsProbe) {
         const cfg = publicSupabaseConfig(dir);
@@ -407,37 +415,36 @@ export async function scanProject(
             tables.map((t) => t.table),
             fetcher,
           )) {
-            if (p.result === 'readable') {
+            const line = `${p.table}: ${
+              {
+                readable: pick(
+                  'ПРОБА: данные видны без входа',
+                  'PROBE: rows are visible without sign-in',
+                ),
+                no_rows: pick(
+                  'проба: без входа строк не видно',
+                  'probe: no rows visible without sign-in',
+                ),
+                protected: pick('проба: доступ закрыт', 'probe: access denied'),
+                missing: pick('проба: таблицы нет в API', 'probe: table not in the API'),
+                error: pick('проба: ошибка запроса', 'probe: request failed'),
+              }[p.result]
+            }`;
+            lines.push(line);
+            if (p.result === 'readable' && !publicRead.has(p.table)) {
               status = 'issues';
-              blocked = true;
+              problems.push(line);
             }
-            lines.push(
-              `${p.table}: ${
-                {
-                  readable: pick(
-                    'ПРОБА: данные видны без входа',
-                    'PROBE: rows are visible without sign-in',
-                  ),
-                  no_rows: pick(
-                    'проба: без входа строк не видно',
-                    'probe: no rows visible without sign-in',
-                  ),
-                  protected: pick('проба: доступ закрыт', 'probe: access denied'),
-                  missing: pick('проба: таблицы нет в API', 'probe: table not in the API'),
-                  error: pick('проба: ошибка запроса', 'probe: request failed'),
-                }[p.result]
-              }`,
-            );
           }
         }
       }
-      out.rls = { status, source, tables: lines };
+      out.rls = { status, source, tables: lines, problems };
       if (status === 'issues') {
         blocked = true;
         steps.push(
           pick(
-            'Включите RLS для каждой таблицы (alter table <имя> enable row level security;) и добавьте правила, чтобы человек видел только свои строки: using ((select auth.uid()) = user_id).',
-            'Turn on RLS for every table (alter table <name> enable row level security;) and add policies so people see only their own rows: using ((select auth.uid()) = user_id).',
+            'Закройте таблицы: RLS включён для каждой (alter table <имя> enable row level security;), а правила пускают человека только к его строкам: using ((select auth.uid()) = user_id), для записи ещё with check. У представлений: with (security_invoker = true). Если человек подтвердил, что таблица публичная, добавьте в миграцию строку «-- vibelane:public-read <имя>» (для форм, куда пишут все: public-insert).',
+            'Close the tables: RLS on for each (alter table <name> enable row level security;) and policies that let people reach only their own rows: using ((select auth.uid()) = user_id), plus with check for writing. For views: with (security_invoker = true). If the person confirms that a table is meant to be public, add the line "-- vibelane:public-read <name>" to the migration (for forms anyone can fill in: public-insert).',
           ),
         );
       }

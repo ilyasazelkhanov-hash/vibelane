@@ -51,7 +51,6 @@ export async function runCli(argv: string[]): Promise<number> {
               ? args.flags.scope
               : undefined,
           url: typeof args.flags.url === 'string' ? args.flags.url : undefined,
-          local: args.flags.local === true,
           profiles:
             typeof args.flags.profile === 'string'
               ? args.flags.profile

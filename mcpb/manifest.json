@@ -6,8 +6,8 @@
   "description": "From idea to a checked, secure deploy: specs, tasks, checks, security scans, fresh docs.",
   "long_description": "vibelane helps an AI agent take an app from idea to a checked, secure deploy. It reviews the spec, keeps a task list with checks, runs the project's checks, scans for secrets and vulnerable packages, finds fresh library docs and makes checkpoints. Works without keys or accounts.",
   "author": {
-    "name": "vibelane contributors",
-    "url": "https://github.com/ilyasazelkhanov-hash/vibelane"
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
   },
   "repository": {
     "type": "git",

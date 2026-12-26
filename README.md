@@ -2,7 +2,9 @@
 
 A free vibe-coding kit: an MCP server, skills and plugins that help an AI coding agent in Claude Code, OpenAI Codex and Google Antigravity take an app from idea to a working, checked and deployed result. Built for people who cannot program, too.
 
-> **Status: all six stages done, version 0.1.0.** The Claude Desktop bundle (Releases) and the Docker image (GHCR) come out with the release tag. The npm package and the MCP Registry entry need the owner's npm token ([docs/RELEASE.md](docs/RELEASE.md)); until they are published, the `npx vibelane` commands below work only from a checkout (`npm ci && npm run build`, then `node packages/server/dist/bin.js …`).
+Author: Ilyas Azelkhanov. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.
+
+> **Status: version 0.1.0, development paused** (what is done, what is left and when to come back: [docs/FREEZE.md](docs/FREEZE.md)). vibelane is **not on npm**. If you meet a package with this name there, it is not ours: do not run it.
 
 [Русская версия](README.ru.md)
 
@@ -12,21 +14,38 @@ The kit and all its tools are free (MIT licence, no paid features, telemetry off
 
 ## Install
 
-One command per channel. All of them start the same server: `npx -y vibelane`. It needs only Node.js 22 or newer: no keys, accounts or card.
+You need git and Node.js 22 or newer: no keys, accounts or card. Get a copy once and keep the folder:
 
-| Where | Command or button |
+```
+git clone https://github.com/ilyasazelkhanov-hash/vibelane
+cd vibelane
+npm ci --ignore-scripts
+npm run build
+```
+
+Every command below is `node <folder>/packages/server/dist/bin.js …`, where `<folder>` is that copy. Run it in your project's folder.
+
+| What | Command |
 |---|---|
-| Claude Code (plugin: server, skills, hooks) | `claude plugin marketplace add ilyasazelkhanov-hash/vibelane`, then `claude plugin install vibelane@vibelane` |
-| OpenAI Codex (plugin) | `codex plugin marketplace add ilyasazelkhanov-hash/vibelane` |
-| Google Antigravity (plugin) | `agy plugin install https://github.com/ilyasazelkhanov-hash/vibelane` |
-| Any agent, in your project | `npx -y vibelane setup` (shows the plan and asks first) |
-| Claude Desktop | download `vibelane-<version>.mcpb` from [Releases](https://github.com/ilyasazelkhanov-hash/vibelane/releases) and open it |
-| VS Code | [Install in VS Code](https://vscode.dev/redirect?url=vscode%3Amcp%2Finstall%3F%257B%2522name%2522%253A%2522vibelane%2522%252C%2522command%2522%253A%2522npx%2522%252C%2522args%2522%253A%255B%2522-y%2522%252C%2522vibelane%2522%255D%257D) |
-| Cursor | [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=vibelane&config=eyJjb21tYW5kIjoibnB4IiwiYXJncyI6WyIteSIsInZpYmVsYW5lIl19) (link format only partly confirmed; if it fails: `npx -y vibelane connect cursor`) |
-| Docker | `docker run -i --rm -v "$PWD:/workspace" ghcr.io/ilyasazelkhanov-hash/vibelane:latest` |
-| MCP Registry | `io.github.ilyasazelkhanov-hash/vibelane` |
+| Guard rails in your project: AGENTS.md, agent and git hooks, CI | `node <folder>/packages/server/dist/bin.js setup` (shows the plan and asks first) |
+| Connect the server to Claude Code, Codex or Antigravity | `node <folder>/packages/server/dist/bin.js connect claude --write` (or `codex`, `antigravity`) |
+| Connect it to VS Code or Cursor | `node <folder>/packages/server/dist/bin.js connect vscode` (or `cursor`) prints what to add |
+| Check the result at any time | `node <folder>/packages/server/dist/bin.js doctor` |
 
-Check the result at any time: `npx -y vibelane doctor`.
+Skills and hooks can also come as a plugin. A plugin does not start the server: use `connect` for that.
+
+| Where | Command |
+|---|---|
+| Claude Code | `claude plugin marketplace add ilyasazelkhanov-hash/vibelane`, then `claude plugin install vibelane@vibelane` |
+| OpenAI Codex | `codex plugin marketplace add ilyasazelkhanov-hash/vibelane` |
+| Google Antigravity | `agy plugin install https://github.com/ilyasazelkhanov-hash/vibelane` |
+
+Two ways to run the server without a copy:
+
+| Where | How |
+|---|---|
+| Claude Desktop | download `vibelane-<version>.mcpb` from [Releases](https://github.com/ilyasazelkhanov-hash/vibelane/releases) and open it |
+| Docker | `docker run -i --rm -v "$PWD:/workspace" ghcr.io/ilyasazelkhanov-hash/vibelane:latest` |
 
 ## Three ways to run
 
@@ -38,7 +57,7 @@ Check the result at any time: `npx -y vibelane doctor`.
 
 Seven steps on one path: spec → code navigation → fresh docs → checks → app security → deploy → cost log.
 
-"Done" is decided by checks, not by the model's word. Deploy is blocked until checks for leaked secrets, row-level security, SAST and vulnerable dependencies pass. Every promise is backed by a CI test. The open benchmark ([bench/](bench/README.md)) runs the same tasks with and without the kit on one model: in the first run both passed every hidden test, and the kit cost about 2.3 times the tokens ([results](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)).
+"Done" is decided by checks, not by the model's word. Deploy is blocked until checks for leaked secrets, row-level security, SAST and vulnerable dependencies pass. Every promise is backed by a CI test. The open benchmark ([bench/](bench/README.md)) runs the same tasks with and without the kit on one model: in the first run both passed every hidden test, and the kit cost about 2.3 times the tokens ([results](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)); in the second, on a harder Supabase task, both passed again at about the same token cost ([results](bench/results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md)). The benefit is not proven, so development is [paused](docs/FREEZE.md).
 
 ## Plan
 

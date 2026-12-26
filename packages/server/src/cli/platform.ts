@@ -32,6 +32,8 @@ interface HookCmd {
   type: 'command';
   command: string;
   timeout: number;
+  /** Claude Code 2.1.295+ and Codex: refuse the action when the hook crashes or times out. */
+  onFailure?: 'block';
 }
 
 const cmd = (script: string, event: string, extra = ''): HookCmd => ({
@@ -45,7 +47,10 @@ export function claudeCodexHooks(script: string) {
   return {
     hooks: {
       PreToolUse: [
-        { matcher: 'Bash|Read|Write|Edit|MultiEdit|apply_patch', hooks: [cmd(script, 'pre')] },
+        {
+          matcher: 'Bash|Read|Write|Edit|MultiEdit|apply_patch',
+          hooks: [{ ...cmd(script, 'pre'), onFailure: 'block' as const }],
+        },
       ],
       PostToolUse: [
         { matcher: 'Write|Edit|MultiEdit|NotebookEdit|apply_patch', hooks: [cmd(script, 'post')] },
@@ -74,18 +79,6 @@ export function antigravityHooks(script: string) {
 
 export const CLIENTS = ['claude', 'codex', 'antigravity', 'cursor', 'vscode'] as const;
 export type Client = (typeof CLIENTS)[number];
-
-export interface ServerEntry {
-  version: string;
-  url?: string;
-  /** Extra arguments for the local server, e.g. --profiles=compat. */
-  extraArgs?: string[];
-}
-
-const local = (version: string, extra: string[] = []) => ({
-  command: 'npx',
-  args: ['-y', `vibelane@${version}`, ...extra],
-});
 
 export type ServerSpec = { url: string } | { command: string; args: string[] };
 
@@ -119,14 +112,6 @@ export function serverConfig(
     entry,
     text: JSON.stringify({ mcpServers: { [name]: entry } }, null, 2),
   };
-}
-
-/** The config text each client needs for vibelane itself. */
-export function clientConfig(
-  client: Client,
-  e: ServerEntry,
-): { format: 'json' | 'toml' | 'command'; text: string; entry: unknown } {
-  return serverConfig(client, 'vibelane', e.url ? { url: e.url } : local(e.version, e.extraArgs));
 }
 
 /** Replaces (or appends) the [mcp_servers.<name>] table, including its sub-tables, in a TOML text. */

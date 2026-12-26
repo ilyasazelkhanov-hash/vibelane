@@ -82,7 +82,7 @@ test('connect --profile for Codex and Antigravity uses each client format', asyn
       toml,
       /\[mcp_servers\.neon\]\nurl = "https:\/\/mcp\.neon\.tech\/mcp\?readonly=true"/,
     );
-    assert.match(toml, /args = \["-y", "vibelane@[^"]+", "--profiles=compat"\]/);
+    assert.match(toml, /args = \["[^"]+bin\.js", "--profiles=compat"\]/);
     await connectCli('antigravity', { ...base, profiles: ['posthog'] });
     const ag = JSON.parse(readFileSync(join(p.dir, '.agents', 'mcp_config.json'), 'utf8'));
     assert.deepEqual(ag.mcpServers.posthog, {

@@ -36,3 +36,5 @@ git push origin main v0.1.0
 ---
 
 One `release.yml` publishes, on each `vX.Y.Z` tag: the GHCR image, the npm package with provenance, the MCP Registry entry, and a GitHub Release with the MCPB bundle. On pull requests it only builds and smoke-tests. One-time setup: an npm Automation token in the `NPM_TOKEN` repository secret, an environment named `release`, and making the GHCR package public after the first release. Each release: `node scripts/set-version.mjs X.Y.Z`, `npm run check`, commit, tag `vX.Y.Z`, push.
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

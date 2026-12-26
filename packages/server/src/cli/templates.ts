@@ -17,8 +17,8 @@ The person you work with may not be a programmer. Explain in plain words and giv
 6. Never read or print \`.env\` files or keys. Secrets go to \`.env\` (git-ignored) and environment variables.
 7. Ask the person before anything that is hard to undo: deleting data, force-pushing, paying, publishing.
 
-Guard rails in this project: agent hooks, git hooks and a CI workflow, installed by \`npx vibelane setup\`.
-Remove them with \`npx vibelane uninstall\`.
+Guard rails in this project: agent hooks, git hooks and a CI workflow, installed by \`vibelane setup\`.
+\`vibelane uninstall\` removes them. Run it from the person's own copy of vibelane, never from npm.
 ${AGENTS_END}
 `;
 
@@ -28,12 +28,12 @@ ${AGENTS_SECTION}`;
 
 export const GIT_HOOK_MARK = '# vibelane git hook';
 export const gitHookScript = (name: string) => `#!/bin/sh
-${GIT_HOOK_MARK} (installed by "npx vibelane setup"; remove with "npx vibelane uninstall")
+${GIT_HOOK_MARK} (installed by "vibelane setup"; remove with "vibelane uninstall")
 exec node .vibelane/hooks/git-hook.mjs ${name}
 `;
 
 export const CI_MARK = '# vibelane CI workflow';
-export const CI_WORKFLOW = `${CI_MARK} (installed by "npx vibelane setup")
+export const CI_WORKFLOW = `${CI_MARK} (installed by "vibelane setup")
 name: vibelane checks
 on:
   push:
