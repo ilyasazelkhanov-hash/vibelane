@@ -2,21 +2,24 @@
 
 Дата: 26.12.2026. Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.
 
-vibelane 0.1.0 работает из копии репозитория, но новые функции не добавляются. Причина простая: польза набора пока не доказана. В первом замере модель без него прошла те же скрытые тесты и потратила в 2,3 раза меньше токенов ([bench/README.md](../bench/README.md)).
+vibelane 0.1.0 работает из копии репозитория, но новые функции не добавляются. Причина простая: польза набора не доказана ни в одном из двух замеров ([bench/README.md](../bench/README.md)).
+
+- **Первый замер, 21.12.2026:** простые задачи. Модель без набора прошла те же скрытые тесты и потратила в 2,3 раза меньше токенов.
+- **Решающий замер, 26.12.2026:** трудная задача `notes-rls`, чужие заметки на Supabase. С набором 3 из 3, без него тоже 3 из 3, токенов примерно поровну. По правилу, записанному до прогона, это значит «пользу не показал».
 
 ## Что закрыто перед паузой
 
 - **npx.** Пакета `vibelane` в npm нет, и имя никем не занято: `npx vibelane` запустил бы код того, кто займёт его первым. Инструкции, сообщения и файлы, которые пишут `setup` и `connect`, больше не вызывают npx. `doctor` находит старые настройки.
 - **Защитный хук.** На битом, пустом или неполном входе, при сбое и без ответа за 10 секунд он запрещает действие. Раньше пропускал.
 - **Сканер RLS.** Читает правила, а не считает их: блокирует «разрешено всем», запись в чужие строки и представления в обход правил. Таблицу, открытую по замыслу, помечают строкой `-- vibelane:public-read <имя>`.
-- **Трудная задача `notes-rls`** в стенде: скрытые тесты, эталонное и заведомо дырявое решение. Правило решения записано до прогона.
+- **Трудная задача `notes-rls`** в стенде: скрытые тесты, эталонное и заведомо дырявое решение. Правило решения записано до прогона, результат в `bench/results/`.
 
 ## Когда возвращаться
 
 Хватит одного из двух:
 
-1. Набор выиграл на `notes-rls` по правилу из [bench/README.md](../bench/README.md): без него хотя бы один провал из трёх, с ним ни одного.
-2. О наборе сами попросили люди, которым он нужен.
+1. О наборе сами попросили люди, которым он нужен.
+2. Нашлась задача, где модель без набора ошибается, а с набором нет. Правило то же: три прогона на сторону, без набора хотя бы один провал, с набором ни одного, и записано оно до прогона. `notes-rls` на `deepseek-v4.1-flash-free` такой задачей не стала. Повторять её до выигрыша нельзя: это подгонка.
 
 Если ни того, ни другого нет, лучший вариант — оставить репозиторий открытым как учебный пример и ничего не добавлять.
 
@@ -41,4 +44,4 @@ vibelane 0.1.0 работает из копии репозитория, но н�
 
 ---
 
-**In English.** Development is paused since 26 December 2026: in the first benchmark run the kit did not improve results and cost 2.3 times the tokens. It comes back if it wins on the `notes-rls` task by the rule written in [bench/README.md](../bench/README.md), or if people who need it ask for it. Before the pause the `npx` commands were removed (the npm name is not ours), the guard hook was made to refuse what it cannot check, and the RLS scanner learned to read policies.
+**In English.** Development is paused since 26 December 2026: neither benchmark run showed that the kit improves results. In the first one it cost 2.3 times the tokens; in the second, on the hard `notes-rls` task, all three runs with the kit and all three without it passed every hidden test ([bench/README.md](../bench/README.md)). It comes back if people who need it ask for it, or if a task turns up where the model fails without the kit and does not fail with it, by the same rule, written before the run. Before the pause the `npx` commands were removed (the npm name is not ours), the guard hook was made to refuse what it cannot check, and the RLS scanner learned to read policies.

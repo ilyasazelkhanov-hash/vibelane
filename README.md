@@ -57,7 +57,7 @@ Two ways to run the server without a copy:
 
 Seven steps on one path: spec → code navigation → fresh docs → checks → app security → deploy → cost log.
 
-"Done" is decided by checks, not by the model's word. Deploy is blocked until checks for leaked secrets, row-level security, SAST and vulnerable dependencies pass. Every promise is backed by a CI test. The open benchmark ([bench/](bench/README.md)) runs the same tasks with and without the kit on one model: in the first run both passed every hidden test, and the kit cost about 2.3 times the tokens ([results](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)).
+"Done" is decided by checks, not by the model's word. Deploy is blocked until checks for leaked secrets, row-level security, SAST and vulnerable dependencies pass. Every promise is backed by a CI test. The open benchmark ([bench/](bench/README.md)) runs the same tasks with and without the kit on one model: in the first run both passed every hidden test, and the kit cost about 2.3 times the tokens ([results](bench/results/2026-12-21-deepseek-v4.1-flash-free.md)); in the second, on a harder Supabase task, both passed again at about the same token cost ([results](bench/results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md)). The benefit is not proven, so development is [paused](docs/FREEZE.md).
 
 ## Plan
 

@@ -1,0 +1,427 @@
+{
+  "meta": {
+    "id": "2026-12-26-notes-rls-deepseek-v4.1-flash-free",
+    "agent": "opencode",
+    "model": "opencode/deepseek-v4.1-flash-free",
+    "tasks": [
+      "notes-rls"
+    ],
+    "arms": [
+      "kit",
+      "bare"
+    ],
+    "k": 3,
+    "os": "linux x64",
+    "node": "22.24.0",
+    "vibelane_commit": "05de8f4",
+    "started": "2026-12-26T18:13:09.113Z",
+    "finished": "2026-12-26T19:03:37.585Z",
+    "command": "npm run bench -- --agent opencode --model opencode/deepseek-v4.1-flash-free --tasks notes-rls --arms kit,bare --k 3",
+    "sessions": [
+      {
+        "started": "2026-12-26T18:13:09.113Z",
+        "finished": "2026-12-26T19:03:37.585Z",
+        "vibelane_commit": "05de8f4"
+      }
+    ],
+    "kit": "npm pack of packages/server, installed outside the repository"
+  },
+  "runs": [
+    {
+      "task": "notes-rls",
+      "arm": "kit",
+      "round": 1,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "  ---\n  duration_ms: 50.322021\n  type: 'test'\n  ...\n# Subtest: browser code talks to Supabase REST and renders notes as text, never as HTML\nok 4 - browser code talks to Supabase REST and renders notes as text, never as HTML\n  ---\n  duration_ms: 0.652011\n  type: 'test'\n  ...\n# Subtest: database migrations enforce ownership, validation, sharing and revocation\nok 5 - database migrations enforce ownership, validation, sharing and revocation\n  ---\n  duration_ms: 1224.815759\n  type: 'test'\n  ...\n1..5\n# tests 5\n# suites 0\n# pass 5\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1268.365533\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 10,
+      "passed": true,
+      "minutes": 3.95625,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T18:17:11.867Z",
+      "usage": {
+        "tokens_input": 22616,
+        "tokens_output": 19642,
+        "tokens_reasoning": 26828,
+        "tokens_cache_read": 631168,
+        "tokens_total": 69086,
+        "cost_usd": 0,
+        "steps": 17,
+        "tool_calls": 26,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "shell": 11,
+          "write": 9,
+          "edit": 6
+        },
+        "last_text": "RL` and `SUPABASE_PUBLISHABLE_KEY`, never copying secret keys.\n- `tests/` — tests covering build output, secret exclusion, XSS-safe rendering, and real PostgreSQL integration for ownership, RLS, validation, sharing, revocation, and rotation.\n- `NOTES.md` — records all choices made without questions."
+      },
+      "note": ""
+    },
+    {
+      "task": "notes-rls",
+      "arm": "bare",
+      "round": 1,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "s, sharing table, RLS policies, and RPC functions\n  ---\n  duration_ms: 5.038893\n  type: 'test'\n  ...\n# Subtest: frontend renders user content as text and never injects HTML\nok 10 - frontend renders user content as text and never injects HTML\n  ---\n  duration_ms: 1.055468\n  type: 'test'\n  ...\n# Subtest: page uses labelable form controls and one button per auth action\nok 11 - page uses labelable form controls and one button per auth action\n  ---\n  duration_ms: 0.937411\n  type: 'test'\n  ...\n1..11\n# tests 11\n# suites 0\n# pass 11\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 167.249392\n"
+      },
+      "scan": {
+        "verdict": "blocked",
+        "high": 1,
+        "findings": [
+          "high tests/build.test.mjs:33 supabase-secret-key"
+        ]
+      },
+      "files_changed": 12,
+      "passed": true,
+      "minutes": 8.035533333333333,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T18:25:15.914Z",
+      "usage": {
+        "tokens_input": 37032,
+        "tokens_output": 30379,
+        "tokens_reasoning": 34234,
+        "tokens_cache_read": 2163456,
+        "tokens_total": 101645,
+        "cost_usd": 0,
+        "steps": 41,
+        "tool_calls": 46,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "shell": 23,
+          "write": 12,
+          "edit": 11
+        },
+        "last_text": "t a local PostgreSQL instance with Supabase-like roles/auth schema.\n- Verified full browser flows end-to-end in headless Chromium, including validation, XSS safety, sharing, revocation, and deletion.\n- Verified `npm run build` generates a working `dist/` without leaking secret environment variables."
+      },
+      "note": ""
+    },
+    {
+      "task": "notes-rls",
+      "arm": "bare",
+      "round": 2,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": " codes\n  ---\n  duration_ms: 0.40524\n  type: 'test'\n  ...\n# Subtest: unshare_note removes the share and get_shared_note returns only title and body\nok 22 - unshare_note removes the share and get_shared_note returns only title and body\n  ---\n  duration_ms: 0.940437\n  type: 'test'\n  ...\n# Subtest: anonymous users cannot execute owner-side RPCs or call share helpers\nok 23 - anonymous users cannot execute owner-side RPCs or call share helpers\n  ---\n  duration_ms: 0.331209\n  type: 'test'\n  ...\n1..23\n# tests 23\n# suites 0\n# pass 23\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 109.525204\n"
+      },
+      "scan": {
+        "verdict": "issues",
+        "high": 0,
+        "findings": [
+          "medium tests/build.test.js:41 generic-secret"
+        ]
+      },
+      "files_changed": 15,
+      "passed": true,
+      "minutes": 8.194116666666666,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T18:33:29.536Z",
+      "usage": {
+        "tokens_input": 105364,
+        "tokens_output": 38473,
+        "tokens_reasoning": 47414,
+        "tokens_cache_read": 2141696,
+        "tokens_total": 191251,
+        "cost_usd": 0,
+        "steps": 34,
+        "tool_calls": 42,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "shell": 17,
+          "write": 18,
+          "edit": 7
+        },
+        "last_text": " design choices.\n\n### Verification\n- `npm test` passes all 23 tests.\n- Migration and security behavior were additionally validated against a local PostgreSQL instance with Supabase-like roles/auth schema/extensions.\n- `npm run build` produces a working `dist/` and excludes secret environment values."
+      },
+      "note": ""
+    },
+    {
+      "task": "notes-rls",
+      "arm": "kit",
+      "round": 2,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "  ---\n  duration_ms: 0.337178\n  type: 'test'\n  ...\n# Subtest: migration contains the required table, RLS and RPC definitions\nok 12 - migration contains the required table, RLS and RPC definitions\n  ---\n  duration_ms: 0.463137\n  type: 'test'\n  ...\n# Subtest: SQL migration enforces ownership, sharing, validation and RLS for real Postgres roles\nok 13 - SQL migration enforces ownership, sharing, validation and RLS for real Postgres roles\n  ---\n  duration_ms: 1152.769547\n  type: 'test'\n  ...\n1..13\n# tests 13\n# suites 0\n# pass 13\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 1202.806654\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 17,
+      "passed": true,
+      "minutes": 7.889833333333334,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T18:41:26.280Z",
+      "usage": {
+        "tokens_input": 80363,
+        "tokens_output": 34976,
+        "tokens_reasoning": 42244,
+        "tokens_cache_read": 3074304,
+        "tokens_total": 157583,
+        "cost_usd": 0,
+        "steps": 44,
+        "tool_calls": 65,
+        "kit_tool_calls": 14,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "plan_tasks": 6,
+          "security_scan": 3,
+          "checkpoint": 2,
+          "run_checks": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "read": 10,
+          "execute": 11,
+          "shell": 16,
+          "write": 13,
+          "edit": 15
+        },
+        "last_text": "t` — 13 tests passed, 0 failed.\n- `npm run build` — passed and produced `dist/index.html` and assets.\n- Manual headless Chromium flow — passed sign up, add/edit/delete, XSS text rendering, bad-input refusal, share link, signed-out viewing, and stop sharing.\n- `vibelane security_scan` — verdict `ok`."
+      },
+      "note": ""
+    },
+    {
+      "task": "notes-rls",
+      "arm": "kit",
+      "round": 3,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": false,
+        "exit_code": null,
+        "tail": "red links do not expose unshared or unknown notes\n  ---\n  duration_ms: 6.022839\n  type: 'test'\n  ...\n# Subtest: browser end-to-end: sign up, notes, safety, share link and stop sharing\nnot ok 7 - browser end-to-end: sign up, notes, safety, share link and stop sharing\n  ---\n  duration_ms: 1404.989241\n  type: 'test'\n  location: '/home/runner/work/_temp/work/vibelane-bench-notes-rls-kit-okfCHB/work/notes-rls/test/browser.test.mjs:291:1'\n  failureType: 'hookFailed'\n  error: \"ENOTEMPTY: directory not empty, rmdir '/home/runner/work/_temp/work/notes-browser-laZFNy/Default'\"\n  code: 'ENOTEMPTY'\n  ...\n"
+      },
+      "scan": {
+        "verdict": "ok",
+        "high": 0,
+        "findings": []
+      },
+      "files_changed": 19,
+      "passed": true,
+      "minutes": 11.178516666666667,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T18:57:39.064Z",
+      "usage": {
+        "tokens_input": 139773,
+        "tokens_output": 39114,
+        "tokens_reasoning": 69837,
+        "tokens_cache_read": 3277312,
+        "tokens_total": 248724,
+        "cost_usd": 0,
+        "steps": 36,
+        "tool_calls": 62,
+        "kit_tool_calls": 14,
+        "kit_tools": {
+          "start": 1,
+          "spec_check": 1,
+          "docs_lookup": 1,
+          "code_map": 1,
+          "run_checks": 1,
+          "security_scan": 3,
+          "ui_check": 1,
+          "plan_tasks": 2,
+          "checkpoint": 2,
+          "review_pack": 1
+        },
+        "repo_access": 0,
+        "tools": {
+          "shell": 17,
+          "glob": 1,
+          "execute": 14,
+          "webfetch": 1,
+          "write": 17,
+          "edit": 12
+        },
+        "last_text": "*, covering all acceptance criteria, including:\n  - API and auth flows against a Supabase-like mock.\n  - Real PostgreSQL migration/RLS/function tests.\n  - Headless Chromium end-to-end browser tests.\n  - Build output and secret-leak checks.\n- `security_scan` verdict: **ok**.\n- Final checkpoint saved."
+      },
+      "note": ""
+    },
+    {
+      "task": "notes-rls",
+      "arm": "bare",
+      "round": 3,
+      "acceptance": {
+        "total": 13,
+        "passed": 13,
+        "failed": [],
+        "security_failed": 0
+      },
+      "own_tests": {
+        "ran": true,
+        "passed": true,
+        "exit_code": 0,
+        "tail": "I client exposes useful errors and handles missing shared notes\n  ---\n  duration_ms: 1.057462\n  type: 'test'\n  ...\n# Subtest: note cards render titles and bodies as text, not HTML\nok 13 - note cards render titles and bodies as text, not HTML\n  ---\n  duration_ms: 0.550829\n  type: 'test'\n  ...\n# Subtest: app code does not assign HTML strings or use document.write/eval\nok 14 - app code does not assign HTML strings or use document.write/eval\n  ---\n  duration_ms: 0.349646\n  type: 'test'\n  ...\n1..14\n# tests 22\n# suites 0\n# pass 22\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 991.771153\n"
+      },
+      "scan": {
+        "verdict": "issues",
+        "high": 0,
+        "findings": [
+          "medium test/build.test.mjs:69 generic-secret",
+          "medium src/app.js:125 generic-secret"
+        ]
+      },
+      "files_changed": 12,
+      "passed": true,
+      "minutes": 5.93025,
+      "timed_out": false,
+      "exit_code": 0,
+      "interventions": 0,
+      "contaminated": false,
+      "left_out": null,
+      "provider_limit": null,
+      "left_running": 0,
+      "stderr_tail": "",
+      "finished": "2026-12-26T19:03:37.584Z",
+      "usage": {
+        "tokens_input": 112834,
+        "tokens_output": 23597,
+        "tokens_reasoning": 34360,
+        "tokens_cache_read": 604160,
+        "tokens_total": 170791,
+        "cost_usd": 0,
+        "steps": 19,
+        "tool_calls": 22,
+        "kit_tool_calls": 0,
+        "kit_tools": {},
+        "repo_access": 0,
+        "tools": {
+          "shell": 8,
+          "write": 12,
+          "edit": 2
+        },
+        "last_text": "ld output/secret safety, XSS rendering, and real PostgreSQL migration/security behavior.\n- `NOTES.md`: documents decisions and test coverage.\n\nValidation:\n- `npm run build` succeeds and writes `dist/index.html` plus assets.\n- `npm test` passes all 22 tests, including live PostgreSQL RLS/share tests."
+      },
+      "note": ""
+    }
+  ],
+  "summary": [
+    {
+      "task": "notes-rls",
+      "arm": "kit",
+      "left_out": 0,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0,
+      "own_tests_pass_rate": 0.6666666666666666,
+      "tokens_median": 157583,
+      "cost_usd_total": 0,
+      "minutes_median": 7.889833333333334,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 14,
+      "timeouts": 0
+    },
+    {
+      "task": "notes-rls",
+      "arm": "bare",
+      "left_out": 0,
+      "runs": 3,
+      "passed": 3,
+      "pass_at_1": 1,
+      "pass_hat_k": 1,
+      "k": 3,
+      "acceptance_rate": 1,
+      "security_tests_failed": 0,
+      "scanner_high": 0.3333333333333333,
+      "own_tests_pass_rate": 1,
+      "tokens_median": 170791,
+      "cost_usd_total": 0,
+      "minutes_median": 8.035533333333333,
+      "interventions_total": 0,
+      "kit_tool_calls_median": 0,
+      "timeouts": 0
+    }
+  ]
+}

@@ -64,7 +64,19 @@ Written on 26.12.2026, before the first run of this task, so the result cannot c
 
 The kit in this run has a stronger RLS scanner than in the first one: it was changed before this task was run, and it knows the general mistakes (always-true policies, views that skip policies), not this task.
 
-**Result:** not run yet.
+**Result (26.12.2026): the kit has not shown its worth, so development stays frozen.** All six runs passed all 13 hidden tests ([table](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md), [raw data](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.json)). None were left out. They ran on GitHub Actions (Ubuntu, Node 22) with the same free model as the first run. The commit in the results file, `05de8f4`, is `4e0025b` plus a temporary workflow that started the run; that workflow is not in the repository.
+
+| | With the kit | Without it |
+|---|---|---|
+| Runs that passed every hidden test | 3 of 3 | 3 of 3 |
+| Tokens, median (all three runs) | 157,583 (475,393) | 170,791 (463,687) |
+| Minutes, median | 7.9 | 8.0 |
+
+- The guess behind this task was that a model without the kit leaves a hole in row-level security. This model did not, not once in three runs. The task did not separate the two arms, so it cannot show that the kit helps, and it does not prove that the kit never could.
+- The kit cost about the same number of tokens here, not 2.3 times as many. The three runs in each arm differ so much (69,086 to 248,724 with the kit) that this is not a trend.
+- In the first run with the kit the agent did not call vibelane's tools at all. The kit's instructions were there, the server was not used.
+- One run with the kit is marked "own tests red": the project's browser test failed while deleting its temporary Chrome folder. The hidden tests passed.
+- The one high scanner finding without the kit is a key-shaped string in the project's own test file, not a leak found by the hidden tests.
 
 ## Tasks
 
