@@ -64,7 +64,7 @@ Written on 26.12.2026, before the first run of this task, so the result cannot c
 
 The kit in this run has a stronger RLS scanner than in the first one: it was changed before this task was run, and it knows the general mistakes (always-true policies, views that skip policies), not this task.
 
-**Result (26.12.2026): the kit has not shown its worth, so development stays frozen.** All six runs passed all 13 hidden tests ([table](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md), [raw data](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.json)). None were left out. They ran on GitHub Actions (Ubuntu, Node 22) with the same free model as the first run. The commit in the results file, `05de8f4`, is `4e0025b` plus a temporary workflow that started the run; that workflow is not in the repository.
+**Result (26.12.2026): the kit has not shown its worth, so development stays frozen.** All six runs passed all 13 hidden tests ([table](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.md), [raw data](results/2026-12-26-notes-rls-deepseek-v4.1-flash-free.json)). None were left out. They ran on GitHub Actions (Ubuntu, Node 22) with the same free model as the first run. The commit in the results file, `05de8f4`, is `4e0025b` plus a temporary workflow that started the run; that workflow is not part of `main`.
 
 | | With the kit | Without it |
 |---|---|---|
