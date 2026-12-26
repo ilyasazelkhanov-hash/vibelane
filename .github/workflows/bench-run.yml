@@ -1,0 +1,46 @@
+# Temporary: runs the notes-rls task with a free model once. Lives only in the bench-run branch.
+name: bench-run
+on:
+  push:
+    branches: [bench-run]
+permissions:
+  contents: read
+concurrency:
+  group: bench-run
+jobs:
+  notes-rls:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - run: npm run build
+      - name: Install opencode 2.2.0, the version of the first run
+        run: |
+          mkdir -p "$RUNNER_TEMP/oc" && cd "$RUNNER_TEMP/oc" && npm init -y >/dev/null
+          npm install --ignore-scripts --no-audit --no-fund @opencode/cli@2.2.0
+          node_modules/@opencode/cli-linux-x64/bin/opencode --version
+      - name: Three runs with the kit, three without
+        timeout-minutes: 335
+        run: |
+          export BENCH_OPENCODE="$RUNNER_TEMP/oc/node_modules/@opencode/cli-linux-x64/bin/opencode"
+          export TMPDIR="$RUNNER_TEMP/work"; mkdir -p "$TMPDIR"
+          # The agent must not learn which repository holds the hidden tests.
+          for v in $(env | grep -oE '^(GITHUB|RUNNER|ACTIONS)_[A-Z_]+'); do unset "$v"; done
+          node bench/run.mjs --tasks notes-rls --k 3 --id notes-rls-run --keep
+      - name: Results
+        if: always()
+        run: |
+          cat bench/results/notes-rls-run.md || true
+          echo "RESULT_JSON $(node -p 'JSON.stringify(JSON.parse(require("fs").readFileSync("bench/results/notes-rls-run.json","utf8")))')" || true
+          cd "$RUNNER_TEMP/work" || exit 0
+          for d in vibelane-bench-notes-rls-*; do
+            echo "=== $d"
+            echo "mentions of the bench: $(strings "$d"/data/opencode/opencode.db* 2>/dev/null | grep -cE 'bench/tasks|acceptance\.test\.mjs|ilyasazelkhanov-hash/vibelane' || true)"
+            cat "$d"/work/notes-rls/supabase/migrations/*.sql 2>/dev/null || true
+          done
