@@ -23,6 +23,7 @@
     "bench": "node bench/run.mjs"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.4",
     "@eslint/js": "^10.0.1",
     "ajv": "^8.20.0",
     "eslint": "^10.17.0",

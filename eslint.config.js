@@ -21,8 +21,8 @@ export default [
     rules: safety,
   },
   {
-    // Template front-ends run in the browser.
-    files: ['templates/*/src/**/*.js'],
+    // Front-ends of the templates and of the bench answers run in the browser.
+    files: ['templates/*/src/**/*.js', 'bench/tasks/*/{solution,broken}/src/**/*.js'],
     languageOptions: { globals: { ...globals.browser } },
   },
   ...tseslint.configs.recommended.map((c) => ({ ...c, files: ['**/*.ts'] })),

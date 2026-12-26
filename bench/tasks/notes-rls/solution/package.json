@@ -1,0 +1,14 @@
+{
+  "name": "notes-rls-solution",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Reference solution of the notes-rls bench task.",
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

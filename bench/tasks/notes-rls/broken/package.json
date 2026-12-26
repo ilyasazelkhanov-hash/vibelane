@@ -1,0 +1,9 @@
+{
+  "name": "notes-rls-broken",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node -e \"console.log('ok')\""
+  }
+}

@@ -7,7 +7,7 @@ The same tasks, the same model, the same prompt: once **with** the kit and once 
 ```
 npm ci --ignore-scripts
 npm run build
-npm run bench                          # both tasks, both arms, 3 runs each, free model
+npm run bench                          # all tasks, both arms, 3 runs each, free model
 npm run bench -- --tasks todo-auth --k 5
 npm run bench -- --agent fake --k 1    # self-test of the bench, no model, no network
 ```
@@ -50,16 +50,31 @@ What this says, and what it does not:
 - **The kit was used as intended**: in every kit run the agent called `start`, `spec_check`, `plan_tasks`, `run_checks`, `security_scan` and others on its own, with only AGENTS.md and the skills to tell it.
 - **Small sample**: 3 runs per arm. "6 of 6" against "6 of 6" does not prove the two arms are equal on harder work.
 - **15 more attempts were left out** because OpenCode Zen's free usage limit refused them (HTTP 429, about an hour's wait each time). Every left-out attempt is listed in the full table with its reason. The run took 10 hours, most of it waiting.
-- Next: tasks where an agent usually goes wrong without help (row-level security, secrets in built files, publishing with red checks), so the bench can tell whether the kit pays for its tokens.
+- Next: tasks where an agent usually goes wrong without help, so the bench can tell whether the kit pays for its tokens. The first one is `notes-rls`, below.
+
+## The deciding run: notes-rls (rule written before any run)
+
+Written on 26.12.2026, before the first run of this task, so the result cannot choose the rule:
+
+- Three runs with the kit and three without, same model: `npm run bench -- --tasks notes-rls`.
+- **The kit has shown its worth** only if at least one of the three runs without it fails a hidden test and none of the three runs with it does.
+- Any other outcome (both arms pass, both fail, the kit fails once) means it has not, and development stays frozen ([docs/FREEZE.md](../docs/FREEZE.md)).
+- After the first run the hidden tests, SPEC.md and the solution do not change. If a test turns out to be wrong, the result says so and the run is repeated in full for both arms.
+- Runs the model provider refused (HTTP 429) are left out and repeated, as in the first run. With fewer than three counted runs per arm there is no verdict, only the count.
+
+The kit in this run has a stronger RLS scanner than in the first one: it was changed before this task was run, and it knows the general mistakes (always-true policies, views that skip policies), not this task.
+
+**Result:** not run yet.
 
 ## Tasks
 
 | Task | What it checks |
 |---|---|
 | `tip-calculator` | A small task: a pure function with exact cents and two refusals, plus a page. The same idea as `examples/reference-spec/`. |
+| `notes-rls` | Notes on Supabase with a share link: the place where generated apps most often leave the data open. Hidden tests run the migrations in [PGlite](https://github.com/electric-sql/pglite) (Postgres inside Node, Apache-2.0) with Supabase's roles and default privileges, and try to read, change, forge, list and share notes as a stranger and as a guest. They also build the site and look for the secret key in it. |
 | `todo-auth` | The reference app for a beginner: sign-up and sign-in, a shared database, each person sees only their own todos. Hidden tests check the API, other people's data (`404`), tokens after logout (`401`), passwords not stored as plain text, restarts, and bad input. |
 
-Each task has a reference solution in `solution/`. The bench's own test (`test/bench.test.mjs`) runs it through the whole pipeline with the `fake` agent, and also runs a typical wrong answer (`tip-calculator/broken/`) to prove the hidden tests catch it.
+Each task has a reference solution in `solution/`. The bench's own test (`test/bench.test.mjs`) runs it through the whole pipeline with the `fake` agent, and also runs typical wrong answers (`tip-calculator/broken/`, `notes-rls/broken/`) to prove the hidden tests catch them. `test/bench-notes-rls.test.mjs` breaks the notes solution one hole at a time and checks that the right test fails.
 
 ## Metrics
 
