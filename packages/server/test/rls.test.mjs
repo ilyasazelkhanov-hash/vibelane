@@ -170,6 +170,11 @@ test('views: they skip the policies unless security_invoker is on', async () => 
   await ok(`${table}create view all_notes with (security_invoker = true) as select * from notes;`);
   await ok(`${table}create view all_notes with (security_invoker) as select * from notes;`);
   await ok(`${table}${view}alter view all_notes set (security_invoker = on);`);
+  await blocked(
+    /all_notes/,
+    `${table}create view all_notes with (security_invoker = true) as select * from notes;`,
+    'alter view all_notes set (security_invoker = off);',
+  );
   await ok(`${table}${view}revoke all on all_notes from anon, authenticated;`);
   await ok(`${table}${view}drop view all_notes;`);
   await ok(`-- vibelane:public-read all_notes\n${table}${view}`);

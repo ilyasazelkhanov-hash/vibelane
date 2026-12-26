@@ -236,7 +236,8 @@ class Schema {
     if (n?.schema !== 'public') return;
     const rest = c.tokens.slice(c.i);
     const v = this.views.get(n.name);
-    if (v && isWord(rest[0], 'set')) v.invoker = invokerOn(rest) || v.invoker;
+    if (v && rest.some((t) => isWord(t, 'security_invoker')))
+      v.invoker = isWord(rest[0], 'set') && invokerOn(rest);
     const t = this.tables.get(n.name);
     if (!t) return;
     const words = text(rest);
