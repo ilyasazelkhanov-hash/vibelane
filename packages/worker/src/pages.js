@@ -16,7 +16,7 @@ export function htmlHeaders(extra) {
 }
 
 const shell = (lang, title, body) =>
-  `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}button{padding:.6rem 1.2rem;margin-right:.5rem;font:inherit;border-radius:.4rem;border:1px solid #888;cursor:pointer}.go{background:#1a56db;color:#fff;border:0}.warn{color:#b42318}code{background:#eee;padding:.1rem .3rem;word-break:break-all}</style></head><body>${body}</body></html>`;
+  `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>body{font:16px/1.5 system-ui,sans-serif;max-width:32rem;margin:3rem auto;padding:0 1rem}button{padding:.6rem 1.2rem;margin-right:.5rem;font:inherit;border-radius:.4rem;border:1px solid #888;cursor:pointer}.go{background:#1a56db;color:#fff;border:0}.warn{color:#b42318}code{background:#eee;padding:.1rem .3rem;word-break:break-all}</style></head><body>${body}<footer>${lang === 'ru' ? 'Автор: Ильяс Азелханов' : 'Author: Ilyas Azelkhanov'}. Telegram: <a href="https://t.me/elazart">@elazart</a>, Instagram: @elazart</footer></body></html>`;
 
 const T = {
   title: { ru: 'Подключение vibelane', en: 'Connect vibelane' },

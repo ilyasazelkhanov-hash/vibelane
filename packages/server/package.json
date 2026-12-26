@@ -22,6 +22,10 @@
     "url": "https://github.com/ilyasazelkhanov-hash/vibelane/issues"
   },
   "license": "MIT",
+  "author": {
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

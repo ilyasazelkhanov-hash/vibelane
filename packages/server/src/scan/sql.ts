@@ -38,9 +38,9 @@ export function tokenize(sql: string): { tokens: Token[]; comments: string[] } {
       let depth = 1;
       let j = i + 2;
       while (j < sql.length && depth) {
-        if (sql.startsWith('/*', j)) (depth++, (j += 2));
-        else if (sql.startsWith('*/', j)) (depth--, (j += 2));
-        else j++;
+        const step = sql.startsWith('/*', j) ? 1 : sql.startsWith('*/', j) ? -1 : 0;
+        depth += step;
+        j += step ? 2 : 1;
       }
       i = j;
     } else if (c === "'") {

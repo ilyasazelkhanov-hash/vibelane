@@ -4,7 +4,10 @@
   "displayName": "vibelane",
   "version": "0.1.0",
   "description": "Free kit that takes an AI coding agent from idea to a checked, secure deploy: specs, checks, security gate, free hosting.",
-  "author": { "name": "vibelane contributors" },
+  "author": {
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
+  },
   "license": "MIT",
   "keywords": ["vibe-coding", "mcp", "skills", "security", "deploy"]
 }

@@ -84,3 +84,5 @@ Each task has a reference solution in `solution/`. The bench's own test (`test/b
 ## Add a task
 
 Create `bench/tasks/<id>/` with `task.json` (`id`, `title`, `timeout_minutes`), `SPEC.md` (what the agent sees), `hidden/acceptance.test.mjs` (reads the project path from `WORKSPACE`; name security tests `security: …`) and `solution/`, which must pass. Then run `npm run bench -- --agent fake --tasks <id> --k 1`.
+
+Author: Ilyas Azelkhanov. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

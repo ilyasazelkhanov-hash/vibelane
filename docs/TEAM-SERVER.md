@@ -67,3 +67,5 @@ sudo bash deploy/install.sh team.example.com "First Person"
 ```
 
 The app address is `https://team.example.com/mcp`. Manage people with `deploy/people add | invite | list | remove | restore | delete "Name"`. Update with `git pull && sudo bash deploy/install.sh`. Settings live in `deploy/.env` (table above).
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

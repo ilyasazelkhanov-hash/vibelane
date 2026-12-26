@@ -4,6 +4,10 @@
   "private": true,
   "description": "vibelane remote MCP server for Cloudflare Workers Free: light tools, GitHub sign-in with an allow list in KV.",
   "license": "MIT",
+  "author": {
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
+  },
   "type": "module",
   "main": "src/index.js",
   "scripts": {

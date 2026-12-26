@@ -83,3 +83,5 @@ The tests check: tool list order and schemas, the startup context budget (what t
 ---
 
 **По-русски.** Сервер работает у вас на компьютере и даёт агенту пять инструментов: `start` (что за проект и что делать дальше), `run_checks` (проверки проекта), `security_scan` (утёкшие ключи и уязвимые пакеты), `docs_lookup` (свежая документация библиотек), `checkpoint` (контрольные точки и откат). Ключи и аккаунты не нужны. Инструменты работают только внутри папки проекта.
+
+Author: Ilyas Azelkhanov. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

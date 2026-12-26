@@ -2,6 +2,8 @@
 
 A free vibe-coding kit: an MCP server, skills and plugins that help an AI coding agent in Claude Code, OpenAI Codex and Google Antigravity take an app from idea to a working, checked and deployed result. Built for people who cannot program, too.
 
+Author: Ilyas Azelkhanov. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.
+
 > **Status: version 0.1.0, development paused** (what is done, what is left and when to come back: [docs/FREEZE.md](docs/FREEZE.md)). vibelane is **not on npm**. If you meet a package with this name there, it is not ours: do not run it.
 
 [Русская версия](README.ru.md)

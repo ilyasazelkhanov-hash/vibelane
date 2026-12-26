@@ -33,6 +33,7 @@ LABEL io.modelcontextprotocol.server.name="io.github.ilyasazelkhanov-hash/vibela
       org.opencontainers.image.title="vibelane" \
       org.opencontainers.image.description="MCP server for vibe coding: checks, security scans, fresh docs, checkpoints and safe deploys." \
       org.opencontainers.image.source="https://github.com/ilyasazelkhanov-hash/vibelane" \
+      org.opencontainers.image.authors="Ilyas Azelkhanov, Telegram https://t.me/elazart, Instagram @elazart" \
       org.opencontainers.image.licenses="MIT"
 
 ENV NODE_ENV=production \

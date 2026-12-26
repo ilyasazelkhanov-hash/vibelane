@@ -21,7 +21,7 @@ h1{font-size:1.4rem}code,input{font:inherit}input{width:100%;padding:.6rem;borde
 button{margin-top:1rem;padding:.6rem 1.2rem;border:0;border-radius:.4rem;background:#1a56db;color:#fff;font:inherit;cursor:pointer}
 .err{color:#b42318}.muted{color:#555;font-size:.9rem}code{background:#eee;padding:.1rem .3rem;border-radius:.2rem;word-break:break-all}
 @media (prefers-color-scheme:dark){body{background:#111;color:#eee}input{background:#222;color:#eee}code{background:#333}.muted{color:#aaa}}
-</style></head><body>${body}</body></html>`;
+</style></head><body>${body}<footer class="muted">${lang === 'ru' ? 'Автор: Ильяс Азелханов' : 'Author: Ilyas Azelkhanov'}. Telegram: <a href="https://t.me/elazart">@elazart</a>, Instagram: @elazart</footer></body></html>`;
 }
 
 const T = {

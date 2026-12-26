@@ -225,3 +225,42 @@ test('no file tells a person or an agent to run vibelane through npx (the npm na
   walk(ROOT);
   assert.deepEqual(bad, []);
 });
+
+test('the author is named everywhere people look, and nowhere the model or a user project pays for it', () => {
+  const read = (f) => readFileSync(join(ROOT, f), 'utf8');
+  for (const f of [
+    'README.md',
+    'README.ru.md',
+    'SECURITY.md',
+    'INSTALL-FOR-AGENT.md',
+    'packages/server/README.md',
+    'templates/README.md',
+    'bench/README.md',
+    'package.json',
+    'packages/server/package.json',
+    'packages/worker/package.json',
+    'plugin.json',
+    '.claude-plugin/plugin.json',
+    '.claude-plugin/marketplace.json',
+    '.antigravity-plugin/plugin.json',
+    'mcpb/manifest.json',
+    'Dockerfile',
+    'packages/server/src/hosted/pages.ts',
+    'packages/worker/src/pages.js',
+  ]) {
+    assert.match(read(f), /@elazart/, f);
+    assert.match(read(f), /https:\/\/t\.me\/elazart/, f);
+  }
+  for (const f of readdirSync(join(ROOT, 'skills')).map((d) => `skills/${d}/SKILL.md`))
+    assert.doesNotMatch(read(f), /elazart/i, `${f}: the model would read it on every use`);
+  assert.doesNotMatch(
+    read('packages/server/src/cli/templates.ts'),
+    /elazart/i,
+    'files of the user',
+  );
+  assert.match(
+    read('LICENSE'),
+    /^Copyright \(c\) 2026 vibelane contributors$/m,
+    'the owner decides',
+  );
+});

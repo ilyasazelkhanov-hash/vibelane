@@ -32,3 +32,5 @@
 ## Дальше
 
 Структура пакетов, 12 инструментов ядра, режимы работы (stdio, Cloudflare Workers, VPS) и ограждения описаны в плане проекта и появятся по этапам 1–6.
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

@@ -4,6 +4,10 @@
   "private": true,
   "description": "Monorepo of vibelane: MCP server, skills and plugins for vibe coding in Claude Code, Codex and Antigravity.",
   "license": "MIT",
+  "author": {
+    "name": "Ilyas Azelkhanov (Telegram and Instagram: @elazart)",
+    "url": "https://t.me/elazart"
+  },
   "type": "module",
   "engines": {
     "node": ">=22"

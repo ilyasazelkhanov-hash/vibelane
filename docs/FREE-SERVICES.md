@@ -120,3 +120,5 @@ vibelane публикует только на Cloudflare Pages и GitHub Pages. 
 - Лицензии серверов MCP поставщиков.
 - Вход OAuth в Cursor и VS Code.
 - Лицензия движка Semgrep CE.
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

@@ -62,3 +62,5 @@ Steps: the same as above.
 6. Run `wrangler secret put GITHUB_CLIENT_ID` and `wrangler secret put GITHUB_CLIENT_SECRET`. Never put keys in chat or in the repo.
 7. Allow people with `kv key put --binding ACCESS_KV --remote github:<login> 1`, and remove them with `kv key delete`.
 8. Add `<address>/mcp` to the app as a remote MCP server.
+
+Автор: Ильяс Азелханов. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.

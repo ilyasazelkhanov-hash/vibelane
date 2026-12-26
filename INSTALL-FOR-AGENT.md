@@ -46,3 +46,5 @@ Run `vibelane doctor` and read the result to the person in plain words. Then cal
 ## Remote and team servers
 
 If the person was given an address like `https://…/mcp`, connect it as a remote MCP server: `vibelane connect <app> --url https://…/mcp`. Sign-in happens in the browser: with GitHub on the free remote server, or with a one-time invite code on a team server.
+
+Author: Ilyas Azelkhanov. Telegram: [@elazart](https://t.me/elazart), Instagram: @elazart.
