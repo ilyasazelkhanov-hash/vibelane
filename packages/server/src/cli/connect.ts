@@ -1,21 +1,19 @@
 import { isDeepStrictEqual } from 'node:util';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { VibeError } from '../errors.js';
 import { detectLang } from '../i18n.js';
 import { findProfiles, loadProfiles, profileServer, type Profile } from '../profiles.js';
-import { VERSION } from '../version.js';
 import { json, readJson, readText, writeWithBackup } from './io.js';
 import { m, type CliKey } from './messages.js';
-import { CLIENTS, clientConfig, mergeToml, serverConfig, type Client } from './platform.js';
+import { CLIENTS, mergeToml, serverConfig, type Client } from './platform.js';
+import { selfEntry } from './self.js';
 
 export interface ConnectOptions {
   dir: string;
   write: boolean;
   scope?: 'user' | 'project';
   url?: string;
-  local?: boolean;
   /** Integration profiles from registry/integrations.json, e.g. ['supabase']. */
   profiles?: string[];
   /** Limits a profile to one project (Supabase project ref, Neon project id, Sentry org/project). */
@@ -58,23 +56,11 @@ const LABEL: Record<Client, string> = {
   vscode: 'VS Code',
 };
 
-type Cfg = ReturnType<typeof clientConfig>;
+type Cfg = ReturnType<typeof serverConfig>;
 
-function localEntry(extra: string[]) {
-  return {
-    command: process.execPath,
-    args: [fileURLToPath(new URL('../bin.js', import.meta.url)), ...extra],
-  };
-}
-
-/** Returns the config text for vibelane in one client, with the local-checkout variant when asked. */
-export function configFor(
-  client: Client,
-  opts: { url?: string; local?: boolean; extraArgs?: string[] },
-): Cfg {
-  const extra = opts.extraArgs ?? [];
-  if (opts.local && !opts.url) return serverConfig(client, 'vibelane', localEntry(extra));
-  return clientConfig(client, { version: VERSION, url: opts.url, extraArgs: extra });
+/** Returns the config text for vibelane in one client: this copy, or a remote server by its address. */
+export function configFor(client: Client, opts: { url?: string; extraArgs?: string[] }): Cfg {
+  return serverConfig(client, 'vibelane', opts.url ? { url: opts.url } : selfEntry(opts.extraArgs));
 }
 
 const say = (p: Profile, field: 'safety' | 'fallback') => p[field][detectLang()];
@@ -210,6 +196,7 @@ export async function connect(target: string | undefined, o: ConnectOptions): Pr
         log(m('profileNoKeys'));
       }
     }
+    if (!o.url) log(m('connectHere'));
     if (client === 'cursor' || client === 'vscode')
       log(m('connectUnverified', { client: LABEL[client] }));
 

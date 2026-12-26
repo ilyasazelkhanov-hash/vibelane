@@ -49,7 +49,7 @@ sudo bash deploy/install.sh team.example.com "Имя Первого Челове
 | `VIBELANE_REQUESTS_PER_MINUTE` | 120 | запросов в минуту на человека |
 | `CPU_LIMIT`, `MEMORY_LIMIT` | 2, 2g | лимиты контейнера |
 
-Без Docker (для проверки на своём компьютере): `PUBLIC_URL=http://localhost:8787 npx -y vibelane serve`, затем `npx -y vibelane people add "Имя"`.
+Без Docker (для проверки на своём компьютере): `PUBLIC_URL=http://localhost:8787 node packages/server/dist/bin.js serve`, затем `node packages/server/dist/bin.js people add "Имя"`.
 
 ---
 

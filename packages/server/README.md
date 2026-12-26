@@ -30,23 +30,23 @@ No keys, accounts or card are needed. Every tool answers with `structuredContent
 
 ## Command line
 
-`vibelane` with no command starts the MCP server (your agent does this). With a command:
+`vibelane` below stands for `node <your copy>/packages/server/dist/bin.js`: the package is not on npm, and the name there is not ours. With no command it starts the MCP server (your agent does this). With a command:
 
 | Command | What it does |
 |---|---|
-| `npx vibelane setup [--yes] [--platform claude,codex,antigravity]` | Shows the plan, asks, then adds: a vibelane section in AGENTS.md, agent hooks for the three platforms, git `pre-commit` (secret scan) and `pre-push` (lint, type check) hooks in pure Node, `.env` in `.gitignore`, and a CI workflow. Never replaces a hook it did not write. |
-| `npx vibelane doctor` | Plain-language check of Node, git, `.env` safety, checks, guard rails and agent connection; each problem comes with what to do. |
-| `npx vibelane connect <claude\|codex\|antigravity\|cursor\|vscode\|all>` | Prints the config. `--write` merges it into the client's file and keeps a backup (Claude Code, Codex, Antigravity only). `--scope user\|project`, `--url https://…` for a remote server, `--local` to use this checkout instead of npm. |
-| `npx vibelane connect profiles` | Lists integration profiles (Supabase read-only, Neon, Sentry, PostHog, Stripe sandbox, shadcn, compat): what each may do and what works without it. |
-| `npx vibelane connect <client> --profile supabase [--project <ref>] [--write]` | Adds the provider's own MCP server next to vibelane. vibelane does not proxy it and never sees a key: you sign in with the provider in the browser. See [docs/FREE-SERVICES.md](../../docs/FREE-SERVICES.md). |
-| `npx vibelane scan` | `security_scan` from the terminal (without the network probe); exit code 1 when publishing should be blocked. |
-| `npx vibelane uninstall [--yes]` | Removes what setup added; keeps files you changed. |
+| `vibelane setup [--yes] [--platform claude,codex,antigravity]` | Shows the plan, asks, then adds: a vibelane section in AGENTS.md, agent hooks for the three platforms, git `pre-commit` (secret scan) and `pre-push` (lint, type check) hooks in pure Node, `.env` in `.gitignore`, and a CI workflow. Never replaces a hook it did not write. |
+| `vibelane doctor` | Plain-language check of Node, git, `.env` safety, checks, guard rails and agent connection; each problem comes with what to do. |
+| `vibelane connect <claude\|codex\|antigravity\|cursor\|vscode\|all>` | Prints the config that starts this copy. `--write` merges it into the client's file and keeps a backup (Claude Code, Codex, Antigravity only). `--scope user\|project`, `--url https://…` for a remote server. |
+| `vibelane connect profiles` | Lists integration profiles (Supabase read-only, Neon, Sentry, PostHog, Stripe sandbox, shadcn, compat): what each may do and what works without it. |
+| `vibelane connect <client> --profile supabase [--project <ref>] [--write]` | Adds the provider's own MCP server next to vibelane. vibelane does not proxy it and never sees a key: you sign in with the provider in the browser. See [docs/FREE-SERVICES.md](../../docs/FREE-SERVICES.md). |
+| `vibelane scan` | `security_scan` from the terminal (without the network probe); exit code 1 when publishing should be blocked. |
+| `vibelane uninstall [--yes]` | Removes what setup added; keeps files you changed. |
 
 Messages follow the system language or `--lang ru|en`. All CLI text is in `src/cli/messages.ts`.
 
 ## Guard rails (hooks)
 
-- **Agent hooks** (Claude Code, Codex, Antigravity): block reading `.env` and key files, `~/.ssh`, `git push --force`, `rm -rf` outside the project, installing packages from links or files, and `curl … | sh`. After a file is written, a quick secret scan runs. When the agent wants to stop after changing code without green `run_checks`, it is sent back (at most three times in a row, and only in projects where the vibelane server is used).
+- **Agent hooks** (Claude Code, Codex, Antigravity): block reading `.env` and key files, `~/.ssh`, `git push --force`, `rm -rf` outside the project, installing packages from links or files, and `curl … | sh`. An action the hook cannot check (broken or empty input, a crash, no answer in 10 s) is refused, not let through. After a file is written, a quick secret scan runs. When the agent wants to stop after changing code without green `run_checks`, it is sent back (at most three times in a row, and only in projects where the vibelane server is used).
 - **Git hooks**: `pre-commit` scans staged files for secrets; `pre-push` runs `lint` and `typecheck` if they exist.
 - **CI**: secret scan, the project's checks, `npm audit --audit-level=high`.
 

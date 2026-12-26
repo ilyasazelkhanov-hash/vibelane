@@ -8,14 +8,14 @@ import { connect, configFor } from '../dist/cli/connect.js';
 import { diagnose } from '../dist/cli/doctor.js';
 import { mergeToml } from '../dist/cli/platform.js';
 import { setup, uninstall } from '../dist/cli/setup.js';
-import { VERSION } from '../dist/version.js';
 import { gitInit, tmpProject } from './helpers.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const BIN = join(here, '..', 'dist', 'bin.js');
 const fixture = (name) =>
   readFileSync(join(here, 'fixtures', 'connect', name), 'utf8')
-    .replaceAll('{{VERSION}}', VERSION)
+    .replaceAll('"{{NODE}}"', JSON.stringify(process.execPath))
+    .replaceAll('"{{BIN}}"', JSON.stringify(BIN))
     .replace(/\r\n/g, '\n');
 const quiet = () => {};
 const URL_ = 'https://mcp.example.com/mcp';
@@ -35,6 +35,74 @@ test('connect configs match the reference files for Claude Code, Codex and Antig
   assert.equal(configFor('codex', {}).text, fixture('codex.toml'));
   assert.equal(configFor('codex', { url: URL_ }).text, fixture('codex-remote.toml'));
   assert.equal(configFor('vscode', {}).text, fixture('vscode.txt').trimEnd());
+});
+
+// The name "vibelane" is not taken on npm (checked 26.12.2026), so `npx vibelane` would run whatever
+// a stranger publishes under it. Nothing the kit prints or writes may start it that way.
+const NPX_VIBELANE = /\bnpx\b[^\n]{0,40}\bvibelane\b|"npx"[\s\S]{0,60}vibelane@?/;
+
+test('nothing that setup or connect writes or prints runs vibelane through npx', async () => {
+  const p = tmpProject();
+  const home = tmpProject();
+  const lines = [];
+  const log = (l) => lines.push(l);
+  const saved = process.env.CODEX_HOME;
+  delete process.env.CODEX_HOME;
+  try {
+    gitInit(p.dir);
+    await setup({ dir: p.dir, yes: false, log });
+    await setup({ dir: p.dir, yes: true, log });
+    await connect(undefined, { dir: p.dir, write: false, log });
+    await connect('profiles', { dir: p.dir, write: false, log });
+    await connect('all', { dir: p.dir, write: false, home: home.dir, log });
+    await connect('all', { dir: p.dir, write: true, home: home.dir, log });
+    await uninstall({ dir: p.dir, yes: false, log });
+    for (const f of await diagnose(p.dir, home.dir)) log(f.text);
+    assert.doesNotMatch(lines.join('\n'), NPX_VIBELANE);
+    for (const root of [p.dir, home.dir])
+      for (const f of readdirSync(root, { recursive: true, withFileTypes: true })) {
+        if (!f.isFile()) continue;
+        const file = join(f.parentPath, f.name);
+        assert.doesNotMatch(readFileSync(file, 'utf8'), NPX_VIBELANE, file);
+      }
+  } finally {
+    if (saved !== undefined) process.env.CODEX_HOME = saved;
+    p.cleanup();
+    home.cleanup();
+  }
+});
+
+test('projects set up earlier: setup and connect replace the old npx commands, doctor names them', async () => {
+  const p = tmpProject({
+    'AGENTS.md':
+      '# Mine\n\nUse `npx vibelane setup` (my own note).\n\n<!-- vibelane:start -->\ninstalled by `npx vibelane setup`.\nRemove them with `npx vibelane uninstall`.\n<!-- vibelane:end -->\n',
+    '.mcp.json': JSON.stringify({
+      mcpServers: { vibelane: { command: 'npx', args: ['-y', 'vibelane@0.1.0'] } },
+    }),
+  });
+  const home = tmpProject();
+  try {
+    gitInit(p.dir);
+    const before = (await diagnose(p.dir, home.dir)).map((f) => `${f.level}: ${f.text}`);
+    assert.ok(
+      before.some((t) => /^problem: .*\.mcp\.json.*npx.*connect claude --write/.test(t)),
+      before.join('\n'),
+    );
+    await setup({ dir: p.dir, yes: true, log: quiet });
+    const agents = readFileSync(join(p.dir, 'AGENTS.md'), 'utf8');
+    assert.match(
+      agents,
+      /Use `npx vibelane setup` \(my own note\)/,
+      'text outside our section stays',
+    );
+    assert.doesNotMatch(agents.slice(agents.indexOf('<!-- vibelane:start')), /npx/);
+    await connect('claude', { dir: p.dir, write: true, home: home.dir, log: quiet });
+    const after = (await diagnose(p.dir, home.dir)).map((f) => `${f.level}: ${f.text}`);
+    assert.ok(!after.some((t) => /npx/.test(t)), after.join('\n'));
+  } finally {
+    p.cleanup();
+    home.cleanup();
+  }
 });
 
 test('connect without --write only prints; with --write merges, keeps other servers and makes a backup', async () => {
@@ -94,7 +162,7 @@ test('connect writes user-level Codex and Antigravity configs into the given hom
     const toml = readFileSync(join(home.dir, '.codex', 'config.toml'), 'utf8');
     assert.match(toml, /^model = "x"/);
     assert.match(toml, /\[mcp_servers\.other\]\ncommand = "o"/);
-    assert.match(toml, /\[mcp_servers\.vibelane\]\ncommand = "npx"/);
+    assert.ok(toml.includes(fixture('codex.toml')));
     const ag = JSON.parse(
       readFileSync(join(home.dir, '.gemini', 'config', 'mcp_config.json'), 'utf8'),
     );
@@ -223,8 +291,8 @@ test('doctor names each problem with a concrete action', async () => {
     execFileSync('git', ['add', '.env'], { cwd: p.dir });
     const text = (await diagnose(p.dir, home.dir)).map((f) => `${f.level}: ${f.text}`).join('\n');
     assert.match(text, /problem: \.env is in git[^\n]*git rm --cached \.env/);
-    assert.match(text, /problem: guard rails are not installed\. Run: npx vibelane setup/);
-    assert.match(text, /problem: no agent is connected[^\n]*npx vibelane connect claude/);
+    assert.match(text, /problem: guard rails are not installed\. Run: node "[^"]+bin\.js" setup/);
+    assert.match(text, /problem: no agent is connected[^\n]*node "[^"]+bin\.js" connect claude/);
     assert.match(text, /ok: checks found: test/);
   } finally {
     p.cleanup();

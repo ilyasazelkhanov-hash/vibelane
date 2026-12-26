@@ -49,4 +49,4 @@ Check each item, and say which ones apply:
 
 Tell the person, briefly: what was scanned, what was found, what was fixed, what remains and why it is acceptable (or not). Then `run_checks` and `checkpoint` save.
 
-The git hooks and CI installed by `npx vibelane setup` repeat the secret scan on every commit and push. They do not replace this checklist.
+The git hooks and CI installed by `vibelane setup` repeat the secret scan on every commit and push. They do not replace this checklist.

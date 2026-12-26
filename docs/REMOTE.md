@@ -1,6 +1,6 @@
 # Удалённый vibelane на Cloudflare Workers (режим 2)
 
-Режим 2 — бесплатный удалённый MCP-сервер с лёгкими инструментами: `start`, `spec_check` (проверка текста SPEC.md), `plan_tasks` (черновик TASKS.md из спецификации) и `docs_lookup` (свежая документация библиотеки). Файлов проекта он не видит и программ не запускает: проверки, сканирование и выкладка остаются в локальном наборе (`npx -y vibelane setup`).
+Режим 2 — бесплатный удалённый MCP-сервер с лёгкими инструментами: `start`, `spec_check` (проверка текста SPEC.md), `plan_tasks` (черновик TASKS.md из спецификации) и `docs_lookup` (свежая документация библиотеки). Файлов проекта он не видит и программ не запускает: проверки, сканирование и выкладка остаются в локальном наборе ([README](../README.md)).
 
 Вход: приложение (Claude, ChatGPT, Codex, Cursor) открывает страницу согласия, человек входит через GitHub. Пускают только логины из списка разрешённых. Список хранится в KV, а не в коде, поэтому меняется без новой выкладки. Токен GitHub нужен один раз, чтобы узнать логин, и не сохраняется.
 
@@ -48,7 +48,7 @@
 
 # Remote vibelane on Cloudflare Workers (mode 2)
 
-Mode 2 is a free remote MCP server with light tools only: `start`, `spec_check` (reviews SPEC.md text), `plan_tasks` (drafts TASKS.md from the spec) and `docs_lookup` (fresh library docs). It never sees project files and runs no programs. Checks, scans and deploys stay in the local kit (`npx -y vibelane setup`).
+Mode 2 is a free remote MCP server with light tools only: `start`, `spec_check` (reviews SPEC.md text), `plan_tasks` (drafts TASKS.md from the spec) and `docs_lookup` (fresh library docs). It never sees project files and runs no programs. Checks, scans and deploys stay in the local kit ([README](../README.md)).
 
 Sign-in: the app opens a consent page, then the person signs in with GitHub. Only logins on the allow list get in. The list lives in KV, not in code, so it changes without a redeploy. The GitHub token is used once to read the login and is not stored. Everything runs on the Workers Free plan, and no card is needed.
 

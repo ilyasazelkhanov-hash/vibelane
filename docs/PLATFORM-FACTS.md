@@ -104,7 +104,7 @@
 | Claude: matcher из букв, цифр, `_`, `|` — точное совпадение по списку (`Edit|Write`) | ✅ | там же | Наши matcher'ы — простые списки |
 | Claude: `${CLAUDE_PLUGIN_ROOT}` — папка плагина, `${CLAUDE_PROJECT_DIR}` — корень проекта; `.claude/settings.json` использует тот же ключ `hooks` | ✅ | [hooks](https://code.claude.com/docs/en/hooks), [plugins-reference](https://code.claude.com/docs/en/plugins-reference) | Плагин и `setup` пишут один формат |
 | Claude: поле `stop_hook_active` во входе Stop | ❓ | раздел не прочитан | Не используем: защита от петли — свой счётчик (не больше трёх возвратов подряд) |
-| Claude на Windows: нужна ли обёртка `cmd /c` для `npx` в `.mcp.json` | ❓ | в [mcp](https://code.claude.com/docs/en/mcp) не найдено | `connect` пишет `npx`; `--local` даёт путь к node без npx |
+| Claude на Windows: нужна ли обёртка `cmd /c` для `npx` в `.mcp.json` | ❓ | в [mcp](https://code.claude.com/docs/en/mcp) не найдено | `connect` пишет полный путь к node и к своей копии, без npx |
 | Claude API: определение инструмента — `name`, `description`, `input_schema` и необязательные свойства; поля для схемы ответа нет | ✅ | [define-tools](https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools), [tool-reference](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-reference) | `outputSchema` не попадает к модели как часть описания инструмента; бюджет 2 000 считаем по видимой модели части (см. ROADMAP-NOTES §9) |
 | Codex: хуки в `hooks/hooks.json` плагина под ключом `hooks`; заданы `PLUGIN_ROOT` и для совместимости `CLAUDE_PLUGIN_ROOT`; новые хуки работают только после того, как человек их просмотрел и доверил | ✅ | [plugins/build](https://developers.openai.com/codex/plugins/build/) | Один файл `hooks/hooks.json` на Claude и Codex |
 | Codex: события PreToolUse, PostToolUse, Stop и др.; matcher — регулярное выражение; инструменты `Bash` и `apply_patch` (у обоих текст в `tool_input.command`) | ✅* | [hooks](https://learn.chatgpt.com/docs/hooks) | Файлы из патча берём из строк `*** Add/Update File:` |
@@ -113,12 +113,14 @@
 | Codex: рабочая папка при запуске хука | ❓ | не найдено | `setup` пишет абсолютный путь к скрипту |
 | Antigravity: хуки в `.agents/hooks.json`, `~/.gemini/config/hooks.json` и в корне плагина; верхний уровень — имена групп; у Stop плоский список без matcher | ✅ | [hooks](https://antigravity.google/docs/hooks/) | Группа `vibelane-guard` |
 | Antigravity: инструменты `run_command` (`CommandLine`), `read_file`, `write_file`, `edit_file` (`Path`); вход в camelCase (`workspacePaths`, `toolCall` с `name` и `args`) | ✅ | там же | Отдельный разбор входа (`--platform antigravity`) |
-| Antigravity: хук всегда выходит с кодом 0 и печатает JSON-решение; у PreToolUse `decision: deny`, у Stop `decision: continue`; ошибки запуска не блокируют (fail open); таймаут по умолчанию 30 с | ✅ | там же | Так и делаем |
+| Antigravity: хук всегда выходит с кодом 0 и печатает JSON-решение; у PreToolUse `decision: deny`, у Stop `decision: continue`; ошибки запуска не блокируют (fail open); таймаут по умолчанию 30 с | ✅ | там же | Так и делаем; при битом входе и через 10 с хук сам печатает `deny` |
+| Claude Code 2.1.295+: поле `onFailure: "block"` у командного хука запрещает действие, если хук упал или не ответил вовремя; без него PreToolUse пропускает | ✅ 26.12.2026 | [hooks](https://code.claude.com/docs/en/hooks) | Стоит на PreToolUse; на Stop не ставим, чтобы не запереть агента |
+| Codex: то же поле `onFailure` есть в коде `HookHandlerConfig` ветки main; в документации не описано, с какой версии работает, неизвестно | ✅* 26.12.2026 | [hooks.rs](https://github.com/openai/codex/blob/main/codex-rs/protocol/src/hooks.rs) | Общий `hooks/hooks.json` не ломается |
 | Antigravity: имя поля для текста причины в JSON-решении | ❓ | не найдено | Пишем `reason`; если поле другое, блок сработает, но без пояснения |
 | Antigravity: рабочая папка хука плагина | ❓ | пример в документации для хуков проекта — `./scripts/lint.sh` | Путь от корня; проверить вживую |
 | Antigravity на Windows: `cmd.exe` не запускает `./script.sh`, нужен `node ./script.js` | ✅ | там же | Все хуки — `node …mjs` |
 | VS Code: `code --add-mcp '{"name":…,"type":"stdio","command":…,"args":[…]}'`; свой `mcp.json` с ключом `servers` | ✅* | [mcp-servers](https://code.visualstudio.com/docs/copilot/customization/mcp-servers) | `connect vscode` печатает команду, сам не пишет |
-| VS Code: ссылка установки `vscode:mcp/install?…` | ✅ с этапа 6 | см. раздел «Выпуск» ниже | Кнопка в README |
+| VS Code: ссылка установки `vscode:mcp/install?…` | ✅ с этапа 6 | см. раздел «Выпуск» ниже | Кнопку убрали 26.12.2026: она запускала `npx` с чужим именем |
 | Cursor: формат ссылки установки и `mcp.json` | ❓ | страница документации перенаправляет на другой сайт | `connect cursor` печатает JSON с пометкой «не проверено», сам не пишет |
 
 ## Главные выводы для архитектуры

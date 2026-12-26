@@ -85,7 +85,10 @@ export async function diagnose(dir: string, home = homedir()): Promise<Finding[]
     const text = file ? readText(file) : null;
     if (text && /vibelane/.test(text)) {
       connected.push(client);
-      add('ok', 'docClient', { client, file: file! });
+      // JSON and TOML both keep the command and its arguments next to each other.
+      if (/"npx"[\s\S]{0,60}"vibelane(@|")/.test(text))
+        add('problem', 'docNpxClient', { client, file: file! });
+      else add('ok', 'docClient', { client, file: file! });
     }
   }
   if (!connected.length) add('problem', 'docNoClient');
